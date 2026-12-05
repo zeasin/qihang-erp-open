@@ -130,7 +130,8 @@ function handleSelectionChange(selection: any[]) {
 }
 
 function handleValue(row: any) {
-  router.push({ path: '/goods/goods_category/attributeValue', query: { attributeId: row.id, attributeName: row.name } })
+  // 路径需与后端菜单(sys_menu id=412)配置的 goods_category/attribute_value 保持一致
+  router.push({ path: '/goods/goods_category/attribute_value', query: { attributeId: row.id, attributeName: row.title } })
 }
 
 function handleAdd() {
