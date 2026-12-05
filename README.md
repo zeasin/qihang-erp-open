@@ -445,7 +445,7 @@ graph TD
 + 包含商品、订单、店铺、售后等各模块的数据访问和业务逻辑
 
 #### 2.6 `erp-api`单体应用（主入口）
-+ Spring Boot 4.1 单体应用，统一端口 8088
++ Spring Boot 4.1 单体应用，统一端口 4169
 + 按业务领域分包：
 
 | 包 | 功能 |
@@ -482,7 +482,7 @@ graph TD
 # 编译打包
 mvn clean install
 
-# 运行（默认端口 8088）
+# 运行（默认端口 4169）
 java -jar erp-api/target/erp-api.jar
 ```
 
@@ -494,8 +494,6 @@ java -jar erp-api/target/erp-api.jar
 + 浏览网页（默认端口 88）
 + 登录账号：`admin`
 + 登录密码：`QHerp@23`
-
-> 旧版前端（Vue2 + ElementUI）位于 `vue2/` 目录，仍可使用，后续将逐步迁移到 `vue3/`。
 
 #### 3.5、SSE 实时消息推送 & 外部通知
 系统支持双通道消息推送：
@@ -519,7 +517,7 @@ location /prod-api/ {
     proxy_http_version 1.1;    # 必须 HTTP/1.1
     proxy_buffering off;       # 关闭缓冲
     proxy_read_timeout 1800s;  # 长连接超时
-    proxy_pass http://127.0.0.1:8088/;
+    proxy_pass http://127.0.0.1:4169/;
 }
 ```
 
@@ -565,7 +563,7 @@ location /prod-api/ {
     proxy_connect_timeout 60s;    # 连接超时时间
     # --- 结束新增 ---
 
-    proxy_pass http://127.0.0.1:8088/;
+    proxy_pass http://127.0.0.1:4169/;
 }
 ```
 + docker运行

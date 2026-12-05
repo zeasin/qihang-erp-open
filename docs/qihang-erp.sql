@@ -6276,7 +6276,7 @@ CREATE TABLE `sys_menu`  (
 -- ----------------------------
 -- Records of sys_menu
 -- ----------------------------
-INSERT INTO `sys_menu` VALUES (1, '订单管理', 0, 10, '/sale', 'Layout', '', 1, 0, 'M', '0', '0', '', 'sales', 'admin', '2023-12-27 15:00:27', 'admin', '2026-06-25 21:43:01', '系统管理目录');
+INSERT INTO `sys_menu` VALUES (1, '订单管理', 0, 10, '/sale', 'Layout', '', 1, 0, 'M', '0', '0', '', 'order', 'admin', '2023-12-27 15:00:27', 'admin', '2026-06-25 21:43:01', '系统管理目录');
 INSERT INTO `sys_menu` VALUES (2, '售后管理', 0, 30, '/afterSale', 'Layout', '', 1, 0, 'M', '1', '0', '', 'afterSale', 'admin', '2023-12-27 15:00:27', 'admin', '2026-06-25 21:54:55', '至简官网地址');
 INSERT INTO `sys_menu` VALUES (3, '渠道管理', 0, 80, 'channel', 'Layout', '', 1, 0, 'M', '0', '0', '', 'shop', 'admin', '2023-12-29 13:29:44', 'admin', '2025-07-09 11:17:47', '');
 INSERT INTO `sys_menu` VALUES (4, '商品管理', 0, 1, 'goods', 'Layout', '', 1, 0, 'M', '0', '0', '', 'goods', 'admin', '2023-12-29 16:53:03', 'admin', '2025-08-21 11:53:50', '');
@@ -6286,56 +6286,56 @@ INSERT INTO `sys_menu` VALUES (8, '发货管理', 0, 20, 'ship', NULL, NULL, 1, 
 INSERT INTO `sys_menu` VALUES (9, '仓库管理', 0, 40, 'wms', NULL, NULL, 1, 0, 'M', '0', '0', '', 'cloudWarehouse', 'admin', '2024-08-25 15:54:14', 'admin', '2025-08-09 09:12:27', '');
 INSERT INTO `sys_menu` VALUES (100, '订单库', 1, 10, 'order_list', 'order/index', '', 1, 0, 'C', '0', '0', '', 'list', 'admin', '2023-12-27 15:00:27', 'admin', '2026-04-11 12:14:04', '用户管理菜单');
 INSERT INTO `sys_menu` VALUES (102, '店铺订单', 1, 20, 'shop_order_list', 'order/shopOrder/index', '', 1, 0, 'C', '0', '0', '', 'shop', 'admin', '2023-12-27 15:00:27', 'admin', '2026-04-11 12:13:34', '菜单管理菜单');
-INSERT INTO `sys_menu` VALUES (155, '手动添加店铺订单', 1, 22, 'shop_order_create', 'shop/order/create', NULL, 1, 0, 'C', '1', '0', '', 'button', 'admin', '2025-08-31 01:21:16', 'admin', '2026-04-17 10:01:48', '');
-INSERT INTO `sys_menu` VALUES (193, '订单明细', 1, 12, 'order_item_list', 'order/item_list', NULL, 1, 0, 'C', '1', '0', '', 'chart', 'admin', '2024-04-06 18:58:06', 'admin', '2026-04-17 10:02:27', '');
+INSERT INTO `sys_menu` VALUES (155, '手动添加店铺订单', 1, 22, 'shop_order_create', 'shop/order/create', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2025-08-31 01:21:16', 'admin', '2026-04-17 10:01:48', '');
+INSERT INTO `sys_menu` VALUES (193, '订单明细', 1, 12, 'order_item_list', 'order/item_list', NULL, 1, 0, 'C', '1', '0', '', 'table', 'admin', '2024-04-06 18:58:06', 'admin', '2026-04-17 10:02:27', '');
 INSERT INTO `sys_menu` VALUES (204, '订单售后库', 2, 1, 'refund_list', 'refund/index', '', 1, 0, 'C', '0', '0', '', 'afterSale', 'admin', '2023-12-27 15:00:27', 'admin', '2026-04-11 12:17:23', '岗位管理菜单');
 INSERT INTO `sys_menu` VALUES (206, '店铺售后', 1, 32, 'shop_refund', 'refund/shopRefund/index', '', 1, 0, 'C', '0', '0', '', 'shopRefund', 'admin', '2023-12-27 15:00:27', 'admin', '2026-06-25 21:55:16', '参数设置菜单');
 INSERT INTO `sys_menu` VALUES (292, '售后台账', 1, 50, 'ater_sales_ledger', 'afterSale/index', NULL, 1, 0, 'C', '0', '0', '', 'afterSales', 'admin', '2024-04-06 17:27:03', 'admin', '2026-06-25 21:55:23', '');
 INSERT INTO `sys_menu` VALUES (308, '店铺管理', 3, 1, 'shop_list', 'shop/index', '', 1, 0, 'C', '0', '0', '', 'shop', 'admin', '2023-12-29 09:14:02', 'admin', '2025-08-13 17:29:01', '');
 INSERT INTO `sys_menu` VALUES (336, '商户管理', 3, 90, 'merchant_list', 'shop/merchant', NULL, 1, 0, 'C', '0', '0', '', 'peoples', 'admin', '2025-05-05 12:24:56', 'admin', '2025-08-13 17:24:47', '');
-INSERT INTO `sys_menu` VALUES (401, '商品库管理', 4, 10, 'goods_list', 'goods/index', NULL, 1, 0, 'C', '0', '0', 'goods', 'example', 'admin', '2024-08-25 14:35:54', 'admin', '2026-05-02 08:42:15', '');
-INSERT INTO `sys_menu` VALUES (402, '商品SKU明细', 4, 10, 'sku_list', 'goods/spec/index', '', 1, 0, 'C', '1', '0', '', 'tree', 'admin', '2023-12-29 16:35:55', 'admin', '2025-06-13 22:07:36', '');
-INSERT INTO `sys_menu` VALUES (409, '商品分类管理', 4, 80, 'category_list', 'goods/category/index', NULL, 1, 0, 'C', '0', '0', '', 'edit', 'admin', '2024-08-25 18:43:28', 'admin', '2024-09-07 15:47:44', '');
-INSERT INTO `sys_menu` VALUES (410, '商品品牌管理', 4, 81, 'brand_list', 'goods/brand/index', NULL, 1, 0, 'C', '0', '0', '', 'icon', 'admin', '2024-08-25 18:45:47', 'admin', '2024-09-07 15:48:31', '');
-INSERT INTO `sys_menu` VALUES (411, '分类规格属性', 4, 101, 'goods_category/attribute', 'goods/category/categoryAttribute', NULL, 1, 0, 'C', '1', '0', '', 'button', 'admin', '2024-08-25 18:49:22', 'admin', '2024-09-07 16:17:01', '');
-INSERT INTO `sys_menu` VALUES (412, '规格属性值', 4, 102, 'goods_category/attribute_value', 'goods/category/categoryAttributeValue', NULL, 1, 0, 'C', '1', '0', '', 'date', 'admin', '2024-08-25 18:51:55', 'admin', '2024-09-07 16:23:53', '');
-INSERT INTO `sys_menu` VALUES (415, '商品库存查询', 9, 30, 'goods_stock', 'stock/index.vue', NULL, 1, 0, 'C', '0', '0', '', 'chart', 'admin', '2024-09-21 20:43:00', 'admin', '2026-06-25 17:18:30', '');
-INSERT INTO `sys_menu` VALUES (432, '添加商品', 4, 12, 'create2', 'goods/create_new', NULL, 1, 0, 'C', '1', '0', '', '404', 'admin', '2025-02-24 18:14:06', 'admin', '2026-05-02 08:42:22', '');
-INSERT INTO `sys_menu` VALUES (435, '新增商品SKU', 4, 12, 'sku/add', 'goods/spec/add', NULL, 1, 0, 'C', '1', '0', '', 'date', 'admin', '2025-03-06 18:41:37', 'admin', '2026-05-02 08:42:29', '');
-INSERT INTO `sys_menu` VALUES (456, '手动添加店铺商品', 4, 100, 'shop_goods_create', 'shop/goods/create', NULL, 1, 0, 'C', '1', '0', '', 'button', 'admin', '2025-08-31 09:01:51', 'admin', '2025-08-31 09:04:43', '');
-INSERT INTO `sys_menu` VALUES (476, '店铺商品管理', 4, 20, 'shop_goods', 'goods/shopGoods/index', NULL, 1, 0, 'C', '0', '0', '', 'goods', 'admin', '2024-03-28 10:29:59', 'admin', '2026-06-25 15:11:56', '');
-INSERT INTO `sys_menu` VALUES (478, '添加ERP商品', 4, 99, 'create', 'goods/create', NULL, 1, 0, 'C', '1', '0', '', 'checkbox', 'admin', '2024-03-18 07:59:57', 'admin', '2024-09-07 16:41:46', '');
+INSERT INTO `sys_menu` VALUES (401, '商品库管理', 4, 10, 'goods_list', 'goods/index', NULL, 1, 0, 'C', '0', '0', 'goods', 'goods', 'admin', '2024-08-25 14:35:54', 'admin', '2026-05-02 08:42:15', '');
+INSERT INTO `sys_menu` VALUES (402, '商品SKU明细', 4, 10, 'sku_list', 'goods/spec/index', '', 1, 0, 'C', '1', '0', '', 'list', 'admin', '2023-12-29 16:35:55', 'admin', '2025-06-13 22:07:36', '');
+INSERT INTO `sys_menu` VALUES (409, '商品分类管理', 4, 80, 'category_list', 'goods/category/index', NULL, 1, 0, 'C', '0', '0', '', 'tree', 'admin', '2024-08-25 18:43:28', 'admin', '2024-09-07 15:47:44', '');
+INSERT INTO `sys_menu` VALUES (410, '商品品牌管理', 4, 81, 'brand_list', 'goods/brand/index', NULL, 1, 0, 'C', '0', '0', '', 'brand', 'admin', '2024-08-25 18:45:47', 'admin', '2024-09-07 15:48:31', '');
+INSERT INTO `sys_menu` VALUES (411, '分类规格属性', 4, 101, 'goods_category/attribute', 'goods/category/categoryAttribute', NULL, 1, 0, 'C', '1', '0', '', 'list', 'admin', '2024-08-25 18:49:22', 'admin', '2024-09-07 16:17:01', '');
+INSERT INTO `sys_menu` VALUES (412, '规格属性值', 4, 102, 'goods_category/attribute_value', 'goods/category/categoryAttributeValue', NULL, 1, 0, 'C', '1', '0', '', 'list', 'admin', '2024-08-25 18:51:55', 'admin', '2024-09-07 16:23:53', '');
+INSERT INTO `sys_menu` VALUES (415, '商品库存查询', 9, 30, 'goods_stock', 'stock/index.vue', NULL, 1, 0, 'C', '0', '0', '', 'stock', 'admin', '2024-09-21 20:43:00', 'admin', '2026-06-25 17:18:30', '');
+INSERT INTO `sys_menu` VALUES (432, '添加商品', 4, 12, 'create2', 'goods/create_new', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2025-02-24 18:14:06', 'admin', '2026-05-02 08:42:22', '');
+INSERT INTO `sys_menu` VALUES (435, '新增商品SKU', 4, 12, 'sku/add', 'goods/spec/add', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2025-03-06 18:41:37', 'admin', '2026-05-02 08:42:29', '');
+INSERT INTO `sys_menu` VALUES (456, '手动添加店铺商品', 4, 100, 'shop_goods_create', 'shop/goods/create', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2025-08-31 09:01:51', 'admin', '2025-08-31 09:04:43', '');
+INSERT INTO `sys_menu` VALUES (476, '店铺商品管理', 4, 20, 'shop_goods', 'goods/shopGoods/index', NULL, 1, 0, 'C', '0', '0', '', 'shop', 'admin', '2024-03-28 10:29:59', 'admin', '2026-06-25 15:11:56', '');
+INSERT INTO `sys_menu` VALUES (478, '添加ERP商品', 4, 99, 'create', 'goods/create', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2024-03-18 07:59:57', 'admin', '2024-09-07 16:41:46', '');
 INSERT INTO `sys_menu` VALUES (516, '用户管理', 5, 0, 'user', 'system/user/index', '', 1, 0, 'C', '0', '0', '', 'user', 'admin', '2023-12-27 15:00:27', 'admin', '2025-02-17 22:03:15', '用户管理菜单');
-INSERT INTO `sys_menu` VALUES (517, '菜单管理', 5, 1, 'menu', 'system/menu/index', '', 1, 0, 'C', '0', '0', '', 'list', 'admin', '2023-12-27 15:00:27', 'admin', '2025-07-05 09:25:01', '用户管理菜单');
+INSERT INTO `sys_menu` VALUES (517, '菜单管理', 5, 1, 'menu', 'system/menu/index', '', 1, 0, 'C', '0', '0', '', 'menu', 'admin', '2023-12-27 15:00:27', 'admin', '2025-07-05 09:25:01', '用户管理菜单');
 INSERT INTO `sys_menu` VALUES (579, '字典管理', 5, 9, 'dict', 'system/dict/index', NULL, 1, 0, 'C', '0', '0', '', 'dict', 'admin', '2024-03-18 08:43:55', 'admin', '2024-03-18 08:44:08', '');
 INSERT INTO `sys_menu` VALUES (884, '电子面单设置', 8, 80, 'ewaybill_account', 'shipping/ewaybillAccount/', NULL, 1, 0, 'C', '0', '0', '', 'ewaybillAccount', 'admin', '2024-03-21 20:05:09', 'admin', '2026-05-04 09:16:39', '');
 INSERT INTO `sys_menu` VALUES (888, '快递公司库', 5, 99, 'logistics_companp_library', 'library/logistics_company/index', NULL, 1, 0, 'C', '0', '0', '', 'logistics', 'admin', '2024-03-30 17:37:01', 'admin', '2026-05-04 09:05:52', '');
-INSERT INTO `sys_menu` VALUES (889, '发货记录', 8, 30, 'record', 'shipping/record/index', NULL, 1, 0, 'C', '0', '0', '', 'education', 'admin', '2024-03-30 17:37:42', 'admin', '2025-07-09 11:18:20', '');
+INSERT INTO `sys_menu` VALUES (889, '发货记录', 8, 30, 'record', 'shipping/record/index', NULL, 1, 0, 'C', '0', '0', '', 'documentation', 'admin', '2024-03-30 17:37:42', 'admin', '2025-07-09 11:18:20', '');
 INSERT INTO `sys_menu` VALUES (894, '打单发货', 8, 11, 'print_ship', 'shipping/waybillWorkbench/index', NULL, 1, 0, 'C', '0', '0', '', 'print', 'admin', '2024-07-20 11:04:54', 'admin', '2026-06-26 13:16:20', '');
-INSERT INTO `sys_menu` VALUES (906, '入库管理', 9, 30, 'stock_in_list', 'wms/stockIn/index.vue', NULL, 1, 0, 'C', '0', '0', '', 'download', 'admin', '2024-08-25 15:56:04', 'admin', '2025-10-10 18:15:54', '');
-INSERT INTO `sys_menu` VALUES (908, '新建商品入库单', 9, 31, 'stock_in/create', 'wms/stockIn/create.vue', NULL, 1, 0, 'C', '1', '0', '', '404', 'admin', '2024-09-22 14:49:40', 'admin', '2025-10-10 18:16:01', '');
-INSERT INTO `sys_menu` VALUES (909, '入库作业', 9, 31, 'stock_in', 'wms/stockIn/stock_in.vue', NULL, 1, 0, 'C', '1', '0', '', '404', 'admin', '2024-09-22 14:49:40', 'admin', '2025-10-10 18:16:01', '');
-INSERT INTO `sys_menu` VALUES (916, '出库管理', 9, 20, 'stock_out_list', 'wms/stockOut/index', NULL, 1, 0, 'C', '0', '0', '', 'guide', 'admin', '2024-09-21 20:44:46', 'admin', '2025-10-10 18:15:41', '');
-INSERT INTO `sys_menu` VALUES (918, '新建商品出库单', 9, 21, 'stock_out/create', 'wms/stockOut/create', NULL, 1, 0, 'C', '1', '0', '', 'color', 'admin', '2025-02-15 21:03:45', 'admin', '2025-02-15 21:04:07', '');
-INSERT INTO `sys_menu` VALUES (919, '出库作业', 9, 21, 'stock_out', 'wms/stockOut/stock_out', NULL, 1, 0, 'C', '1', '0', '', 'color', 'admin', '2025-02-15 21:03:45', 'admin', '2025-02-15 21:04:07', '');
+INSERT INTO `sys_menu` VALUES (906, '入库管理', 9, 30, 'stock_in_list', 'wms/stockIn/index.vue', NULL, 1, 0, 'C', '0', '0', '', 'stockin', 'admin', '2024-08-25 15:56:04', 'admin', '2025-10-10 18:15:54', '');
+INSERT INTO `sys_menu` VALUES (908, '新建商品入库单', 9, 31, 'stock_in/create', 'wms/stockIn/create.vue', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2024-09-22 14:49:40', 'admin', '2025-10-10 18:16:01', '');
+INSERT INTO `sys_menu` VALUES (909, '入库作业', 9, 31, 'stock_in', 'wms/stockIn/stock_in.vue', NULL, 1, 0, 'C', '1', '0', '', 'stockin', 'admin', '2024-09-22 14:49:40', 'admin', '2025-10-10 18:16:01', '');
+INSERT INTO `sys_menu` VALUES (916, '出库管理', 9, 20, 'stock_out_list', 'wms/stockOut/index', NULL, 1, 0, 'C', '0', '0', '', 'stockout', 'admin', '2024-09-21 20:44:46', 'admin', '2025-10-10 18:15:41', '');
+INSERT INTO `sys_menu` VALUES (918, '新建商品出库单', 9, 21, 'stock_out/create', 'wms/stockOut/create', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2025-02-15 21:03:45', 'admin', '2025-02-15 21:04:07', '');
+INSERT INTO `sys_menu` VALUES (919, '出库作业', 9, 21, 'stock_out', 'wms/stockOut/stock_out', NULL, 1, 0, 'C', '1', '0', '', 'stockout', 'admin', '2025-02-15 21:03:45', 'admin', '2025-02-15 21:04:07', '');
 INSERT INTO `sys_menu` VALUES (1101, '平台拉取日志', 5, 51, 'pull_logs', 'shop/pull_log', '', 1, 0, 'C', '0', '0', '', 'documentation', 'admin', '2023-12-27 15:00:27', 'admin', '2025-07-05 23:09:28', '角色管理菜单');
-INSERT INTO `sys_menu` VALUES (1110, '电商平台设置', 3, 98, 'platform', 'shop/platform/index', '', 1, 0, 'C', '0', '0', '', 'system', 'admin', '2023-12-29 13:32:41', 'admin', '2025-07-11 13:59:36', '');
+INSERT INTO `sys_menu` VALUES (1110, '电商平台设置', 3, 98, 'platform', 'shop/platform/index', '', 1, 0, 'C', '0', '0', '', 'shop', 'admin', '2023-12-29 13:32:41', 'admin', '2025-07-11 13:59:36', '');
 INSERT INTO `sys_menu` VALUES (1186, '定时任务配置', 5, 50, 'sys_task', 'system/task/index', NULL, 1, 0, 'C', '0', '0', '', 'time-range', 'admin', '2024-03-22 19:29:20', 'admin', '2025-07-05 23:09:18', '');
 INSERT INTO `sys_menu` VALUES (2090, '角色管理', 5, 2, 'role', 'system/role/index', NULL, 1, 0, 'C', '0', '0', NULL, 'peoples', 'admin', '2024-03-31 12:40:50', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2096, '订单备货', 9, 10, 'stocking', 'shipping/stocking', NULL, 1, 0, 'C', '0', '0', '', 'email', 'admin', '2024-07-20 11:53:24', 'admin', '2025-10-10 18:15:29', '');
-INSERT INTO `sys_menu` VALUES (2108, '供应商档案', 7, 90, 'supplier_list', 'goods/supplier/index', NULL, 1, 0, 'C', '0', '0', '', 'people', 'admin', '2024-08-25 18:27:55', 'admin', '2026-07-11 19:57:34', '');
+INSERT INTO `sys_menu` VALUES (2096, '订单备货', 9, 10, 'stocking', 'shipping/stocking', NULL, 1, 0, 'C', '0', '0', '', 'stock', 'admin', '2024-07-20 11:53:24', 'admin', '2025-10-10 18:15:29', '');
+INSERT INTO `sys_menu` VALUES (2108, '供应商档案', 7, 90, 'supplier_list', 'goods/supplier/index', NULL, 1, 0, 'C', '0', '0', '', 'peoples', 'admin', '2024-08-25 18:27:55', 'admin', '2026-07-11 19:57:34', '');
 INSERT INTO `sys_menu` VALUES (2110, '订单审核', 1, 5, 'order_audit', 'order/audit/index', NULL, 1, 0, 'C', '0', '0', 'order:audit:list', 'audit', 'admin', NOW(), '', NULL, '订单处理工作台：待审核/异常/待放行/已放行状态池');
 INSERT INTO `sys_menu` VALUES (2114, '仓库管理', 9, 90, 'warehouse', 'wms/warehouse/index.vue', NULL, 1, 0, 'C', '0', '0', '', 'cloudWarehouse', 'admin', '2024-09-21 20:07:26', 'admin', '2025-10-12 08:49:06', '');
-INSERT INTO `sys_menu` VALUES (2117, '仓位管理', 9, 91, 'position', 'wms/warehouse/position', NULL, 1, 0, 'C', '1', '0', '', '404', 'admin', '2024-09-22 11:52:18', 'admin', '2024-09-22 14:48:21', '');
-INSERT INTO `sys_menu` VALUES (2120, '采购订单', 7, 0, 'purchase_order', 'purchase/order', NULL, 1, 0, 'C', '0', '0', '', 'shopping', 'admin', '2024-12-08 16:52:18', 'admin', '2026-02-05 15:56:01', '');
-INSERT INTO `sys_menu` VALUES (2121, '采购入库', 7, 1, 'purchase_stock_in_list', 'purchase/ship', NULL, 1, 0, 'C', '0', '0', '', 'date', 'admin', '2024-12-08 16:53:10', 'admin', '2026-04-15 15:29:50', '');
-INSERT INTO `sys_menu` VALUES (2122, '创建采购订单', 7, 2, 'purchase_order_create', 'purchase/order/create', NULL, 1, 0, 'C', '1', '0', '', 'checkbox', 'admin', '2024-12-08 16:53:55', 'admin', '2026-04-13 15:23:10', '');
-INSERT INTO `sys_menu` VALUES (2123, '采购订单详情', 7, 3, 'purchase_order_detail', 'purchase/order/detail', NULL, 1, 0, 'C', '1', '0', '', 'date', 'admin', '2024-12-08 16:54:28', 'admin', '2026-04-13 15:25:14', '');
-INSERT INTO `sys_menu` VALUES (2124, '生成采购入库单', 7, 3, 'purchase_stock_in', 'purchase/ship/create_stock_in_entry', NULL, 1, 0, 'C', '1', '0', '', 'cascader', 'admin', '2024-12-08 16:55:12', 'admin', '2026-04-15 15:30:06', '');
-INSERT INTO `sys_menu` VALUES (2154, '采购承运商', 7, 92, 'shipper', 'purchase/shipper', NULL, 1, 0, 'C', '0', '0', '', 'list', 'admin', '2025-08-12 19:21:40', 'admin', '2026-02-05 16:01:20', '');
+INSERT INTO `sys_menu` VALUES (2117, '仓位管理', 9, 91, 'position', 'wms/warehouse/position', NULL, 1, 0, 'C', '1', '0', '', 'position', 'admin', '2024-09-22 11:52:18', 'admin', '2024-09-22 14:48:21', '');
+INSERT INTO `sys_menu` VALUES (2120, '采购订单', 7, 0, 'purchase_order', 'purchase/order', NULL, 1, 0, 'C', '0', '0', '', 'order', 'admin', '2024-12-08 16:52:18', 'admin', '2026-02-05 15:56:01', '');
+INSERT INTO `sys_menu` VALUES (2121, '采购入库', 7, 1, 'purchase_stock_in_list', 'purchase/ship', NULL, 1, 0, 'C', '0', '0', '', 'stockin', 'admin', '2024-12-08 16:53:10', 'admin', '2026-04-15 15:29:50', '');
+INSERT INTO `sys_menu` VALUES (2122, '创建采购订单', 7, 2, 'purchase_order_create', 'purchase/order/create', NULL, 1, 0, 'C', '1', '0', '', 'edit', 'admin', '2024-12-08 16:53:55', 'admin', '2026-04-13 15:23:10', '');
+INSERT INTO `sys_menu` VALUES (2123, '采购订单详情', 7, 3, 'purchase_order_detail', 'purchase/order/detail', NULL, 1, 0, 'C', '1', '0', '', 'documentation', 'admin', '2024-12-08 16:54:28', 'admin', '2026-04-13 15:25:14', '');
+INSERT INTO `sys_menu` VALUES (2124, '生成采购入库单', 7, 3, 'purchase_stock_in', 'purchase/ship/create_stock_in_entry', NULL, 1, 0, 'C', '1', '0', '', 'stockin', 'admin', '2024-12-08 16:55:12', 'admin', '2026-04-15 15:30:06', '');
+INSERT INTO `sys_menu` VALUES (2154, '采购承运商', 7, 92, 'shipper', 'purchase/shipper', NULL, 1, 0, 'C', '0', '0', '', 'logistics', 'admin', '2025-08-12 19:21:40', 'admin', '2026-02-05 16:01:20', '');
 INSERT INTO `sys_menu` VALUES (2173, '发货快递设置', 8, 99, 'ship_logistics', 'shipping/logistics/index', NULL, 1, 0, 'C', '0', '0', NULL, 'logistics', 'admin', '2026-05-04 09:07:37', '', NULL, '');
 -- 发货仓（发货管理 parent_id=8）
-INSERT INTO `sys_menu` VALUES (2187, '发货仓', 8, 80, 'shipper', 'shipping/shipper/index', NULL, 1, 0, 'C', '0', '0', 'shipper:list', 'waitShip', 'admin', NOW(), '', NULL, '发货仓地址档案');
+INSERT INTO `sys_menu` VALUES (2187, '发货仓', 8, 80, 'shipper', 'shipping/shipper/index', NULL, 1, 0, 'C', '0', '0', 'shipper:list', 'cloudWarehouse', 'admin', NOW(), '', NULL, '发货仓地址档案');
 INSERT INTO `sys_menu` VALUES (2188, '发货仓新增', 2187, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'shipper:add', '#', 'admin', NOW(), '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2189, '发货仓编辑', 2187, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'shipper:edit', '#', 'admin', NOW(), '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2190, '发货仓删除', 2187, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'shipper:remove', '#', 'admin', NOW(), '', NULL, '');
@@ -6343,13 +6343,13 @@ INSERT INTO `sys_menu` VALUES (2190, '发货仓删除', 2187, 3, '#', '', NULL, 
 INSERT INTO `sys_menu` VALUES (2177, 'AI 智能', 0, 70, '/ai', 'Layout', '', 1, 0, 'M', '0', '0', '', 'ai', 'admin', NOW(), '', NULL, 'AI智能菜单');
 
 -- 子菜单：模型配置（parent_id=2177, order_num=1）
-INSERT INTO `sys_menu` VALUES (2178, '模型配置', 2177, 1, 'config', 'ai/config', '', 1, 0, 'C', '0', '0', 'ai:config:list', 'example', 'admin', NOW(), '', NULL, 'AI模型配置');
+INSERT INTO `sys_menu` VALUES (2178, '模型配置', 2177, 1, 'config', 'ai/config', '', 1, 0, 'C', '0', '0', 'ai:config:list', 'cpu', 'admin', NOW(), '', NULL, 'AI模型配置');
 -- 子菜单：智能分析（parent_id=2177, order_num=2）
-INSERT INTO `sys_menu` VALUES (2179, '智能分析', 2177, 2, 'analysis', 'ai/analysis', '', 1, 0, 'C', '0', '0', 'ai:analysis:list', 'chart', 'admin', NOW(), '', NULL, 'AI智能分析');
+INSERT INTO `sys_menu` VALUES (2179, '智能分析', 2177, 2, 'analysis', 'ai/analysis', '', 1, 0, 'C', '0', '0', 'ai:analysis:list', 'analysis', 'admin', NOW(), '', NULL, 'AI智能分析');
 -- 通知渠道配置菜单（放在系统设置 parent_id=5 下，order_num=3）
 INSERT INTO `sys_menu` VALUES (2180, '通知渠道', 5, 3, 'alertChannel', 'system/alertChannel/index', '', 1, 0, 'C', '0', '0', '', 'message', 'admin', NOW(), '', NULL, '通知渠道配置');
 -- MinIO 对象存储配置菜单（放在系统设置 parent_id=5 下，order_num=4）
-INSERT INTO `sys_menu` VALUES (2186, 'minio配置', 5, 4, 'minioConfig', 'system/minioConfig/index', '', 1, 0, 'C', '0', '0', 'system:minio:config', 'system', 'admin', NOW(), '', NULL, 'MinIO 对象存储连接配置');
+INSERT INTO `sys_menu` VALUES (2186, 'minio配置', 5, 4, 'minioConfig', 'system/minioConfig/index', '', 1, 0, 'C', '0', '0', 'system:minio:config', 'server', 'admin', NOW(), '', NULL, 'MinIO 对象存储连接配置');
 
 
 
