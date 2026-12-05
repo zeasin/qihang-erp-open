@@ -86,6 +86,7 @@
       <el-button v-hasPermi="['orderWorkbench:waybill:print']" size="small" :disabled="!selection.length" @click="handlePrint(null)">打印</el-button>
       <el-button v-hasPermi="['orderWorkbench:waybill:ship']" size="small" type="primary" :disabled="!selection.length" @click="handleShip(null)">发货</el-button>
       <el-button v-hasPermi="['orderWorkbench:waybill:cancel']" size="small" :disabled="!selection.length" @click="handleCancel(null)">取消取号</el-button>
+      <el-button v-hasPermi="['orderWorkbench:waybill:manualShip']" size="small" type="warning" :disabled="selection.length !== 1" @click="handleManualShipSelected">手动发货</el-button>
       <span class="selection-tip">已选 {{ selection.length }} 单</span>
     </div>
 
@@ -924,15 +925,30 @@ const manualShipRules = reactive<FormRules>({
   waybillCode: [{ required: true, message: '请输入快递单号', trigger: 'blur' }]
 })
 
+function handleManualShipSelected() {
+  if (selection.value.length !== 1) {
+    ElMessage.warning('手动发货一次只能操作一个订单，请只勾选一单')
+    return
+  }
+  const row = selection.value[0]
+  if (!canManualShip(row)) {
+    ElMessage.warning('仅未取号订单可以手动发货')
+    return
+  }
+  openManualShip(row)
+}
+
 function openManualShip(row: any) {
   manualShipOrder.value = row
   manualShipForm.logisticsCode = ''
   manualShipForm.waybillCode = ''
   getFavoriteList().then((res: any) => {
-    // 收藏快递公司按平台 shopType 过滤（rows: {id, shopType, logisticsName, logisticsCode}）
-    logisticsOptions.value = (res.rows || []).filter((f: any) => String(f.shopType) === String(row.shopType))
+    // 优先展示当前平台的收藏快递；平台没有收藏时回退到全部收藏，避免无法手动发货
+    const favorites = res.rows || []
+    const matched = favorites.filter((f: any) => String(f.shopType) === String(row.shopType))
+    logisticsOptions.value = matched.length ? matched : favorites
     if (!logisticsOptions.value.length) {
-      ElMessage.warning('该平台还没有收藏的常用快递，请先在「发货 → 常用快递公司」中添加')
+      ElMessage.warning('还没有收藏的常用快递，请先在「发货 → 发货快递设置」中添加')
       return
     }
     manualShipVisible.value = true

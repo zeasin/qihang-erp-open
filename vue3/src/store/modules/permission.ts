@@ -98,8 +98,6 @@ const viewsMap: Record<string, () => Promise<any>> = {
   'report/stock/index': () => import('@/views/report/stock/index.vue'),
 
   // shipping
-  'shipping/index': () => import('@/views/shipping/index.vue'),
-  'shipping/manual_ship/order_list': () => import('@/views/shipping/manual_ship/order_list.vue'),
   'shipping/record/index': () => import('@/views/shipping/record/index.vue'),
   'shipping/logistics/index': () => import('@/views/shipping/logistics/index.vue'),
   'shipping/stocking/index': () => import('@/views/shipping/stocking/index.vue'),
@@ -139,11 +137,6 @@ const viewsMap: Record<string, () => Promise<any>> = {
   'wms/stockOut/create': () => import('@/views/wms/stockOut/create.vue'),
   'wms/stockOut/stock_out': () => import('@/views/wms/stockOut/stock_out.vue'),
   'wms/stock_alert/index': () => import('@/views/wms/stock_alert/index.vue'),
-  'shipping/vendor_ship/index.vue': () => import('@/views/shipping/vendor_ship/index.vue'),
-  'shipping/vendor_ship/index': () => import('@/views/shipping/vendor_ship/index.vue'),
-  'shipping/cloud_warehouse/index': () => import('@/views/shipping/cloud_warehouse/index.vue'),
-  'shipping/cloud_warehouse/manual_ship.vue': () => import('@/views/shipping/cloud_warehouse/manual_ship.vue'),
-  'shipping/cloud_warehouse/manual_ship': () => import('@/views/shipping/cloud_warehouse/manual_ship.vue'),
   'shop/order/create': () => import('@/views/shop/order/create.vue'),
 }
 
