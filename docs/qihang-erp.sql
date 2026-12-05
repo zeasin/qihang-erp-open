@@ -3160,20 +3160,47 @@ CREATE TABLE `erp_sales_person`  (
 DROP TABLE IF EXISTS `erp_ship_logistics`;
 CREATE TABLE `erp_ship_logistics`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-  `entity_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '实体类型：0-总部，20-商户，40-店铺，10-云仓，30-供应商',
-  `entity_id` bigint NOT NULL DEFAULT 0 COMMENT '实体ID（总部/商户/店铺/云仓/供应商ID）',
-  `logistics_id` bigint NOT NULL COMMENT '快递公司ID（关联erp_logistics_company.id）',
-  `shop_type` int NULL DEFAULT 0 COMMENT '平台类型',
-  `is_default` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否默认：0-否，1-是',
-  `sort` int NOT NULL DEFAULT 0 COMMENT '排序号',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '快递公司名称（如中通快递），唯一',
+  `code` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '内部编码（如ZTO；取号/回传编码翻译的源编码，可空）',
+  `status` tinyint NOT NULL DEFAULT 1 COMMENT '0停用 1启用',
+  `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+  `create_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_entity_logistics`(`entity_type` ASC, `entity_id` ASC, `logistics_id` ASC, `shop_type` ASC) USING BTREE,
-  INDEX `idx_entity`(`entity_type` ASC, `entity_id` ASC) USING BTREE,
-  INDEX `idx_logistics_id`(`logistics_id` ASC) USING BTREE,
-  INDEX `idx_shop_type`(`shop_type` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '发货常用快递公司表' ROW_FORMAT = DYNAMIC;
+  UNIQUE INDEX `uk_name`(`name` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '统一发货快递（发货快递设置）' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for erp_ship_logistics_account
+-- ----------------------------
+DROP TABLE IF EXISTS `erp_ship_logistics_account`;
+CREATE TABLE `erp_ship_logistics_account`  (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `ship_logistics_id` bigint NOT NULL COMMENT '发货快递（erp_ship_logistics.id）',
+  `account_id` bigint NULL DEFAULT NULL COMMENT '电子面单账号（oms_shop_waybill_account.id；手动发货行为空）',
+  `shop_type` int NOT NULL DEFAULT 0 COMMENT '本行平台（EnumShopType，一发货快递一平台一行）',
+  `waybill_mode` tinyint NOT NULL DEFAULT 1 COMMENT '发货方式：1电子面单 2手动发货',
+  `logistics_company_id` bigint NULL DEFAULT NULL COMMENT '平台快递（erp_logistics_company.id，必选）',
+  `sender_type` tinyint NOT NULL DEFAULT 2 COMMENT '电子面单发货人取值：1固定发货人 2发货仓发货人',
+  `sender_contact` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '固定发货人-联系人',
+  `sender_phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '固定发货人-手机号',
+  `sender_province` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '固定发货人-省',
+  `sender_city` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '固定发货人-市',
+  `sender_district` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '固定发货人-区/县',
+  `sender_address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '固定发货人-详细地址',
+  `template_type` tinyint NOT NULL DEFAULT 1 COMMENT '打单模板：1标准模板 2自定义模板',
+  `template_id` bigint NULL DEFAULT NULL COMMENT '模板ID（标准模板表id）',
+  `status` tinyint NOT NULL DEFAULT 1 COMMENT '0停用 1启用（启用面单）',
+  `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+  `create_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_sl_account`(`ship_logistics_id` ASC, `account_id` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '发货快递-面单绑定（一行=快递×平台，含寄件人/模板设置）' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of erp_ship_logistics
