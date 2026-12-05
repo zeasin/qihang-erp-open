@@ -1,4 +1,4 @@
-﻿# 启航电商ERP系统-电商企业数字化底座
+# 启航电商ERP系统-电商企业数字化底座
 
 > 🛠️ **开发者？** → [**开发者快速上手指南**](https://qihangerp.cn/open/docs/quickstart.html?utm_source=erp)（环境配置、3步启动、常见报错速查、技术支持）
 
@@ -8,7 +8,7 @@
 |-----------------|----------------------------------------------------------------------|
 | 🌐 官网         | [https://qihangerp.cn/](https://qihangerp.cn/?utm_source=erp)                       |
 | 💬 开源社区交流              | [https://qihangerp.cn/open/](https://qihangerp.cn/open/?utm_source=erp)             |
-| 💼 企业版       | [https://qihangerp.cn/enterprise/](https://qihangerp.cn/enterprise/?utm_source=erp) |
+| 💼 企业版       | [https://qihangerp.cn/products/](https://qihangerp.cn/products/?utm_source=erp) |
 
 > **欢迎来到我们的开源项目！创新、协作、高质量的代码。您的Star🌟，是我们前进的动力！ 💪✨🏆**
 
@@ -45,15 +45,13 @@
 | **ChatClient + SSE 流式输出** | 流式对话，逐字返回，用户体验流畅 | ✅ 已实现 |
 | **AI 定时监控** | 定时 AI 分析库存异常、订单超时等并推送通知 | ✅ 已实现 |
 | **SSE 实时推送** | 新订单、新消息浏览器弹窗提醒 | ✅ 已实现 |
-| **RAG 知识库** | PGVector 向量存储 + 检索增强生成 | 🔧 需部署 pgvector 启用 |
-| **文档读取器** | PDF/HTML/JSoup/Tika 文档解析 | 🔧 按需启用 |
 | **MCP 开放协议** | 将 ERP 业务能力封装为 MCP 工具，供外部 AI 智能体（Agent）调用 | 🔧 规划中 |
 
 **启用 AI 功能：** 配置 `application.yml` 中的 `spring.ai.deepseek.api-key`，重启即可在「AI 智能」菜单体验自然语言查询。
 
 ### 🔔 外部通知提醒——让 ERP 主动找到你
 
-> **运营异常不再靠人盯——系统自动推送飞书/钉钉/企微，消息直达手机！**
+> **运营异常不再靠人盯——飞书/钉钉/企微推送能力已就绪，预警扫描启用后消息即可直达手机！**
 
 | 特性 | 描述 | 状态 |
 |------|------|------|
@@ -239,8 +237,8 @@ graph TD
 
 #### AI 能力现状与方向
 
-- **已实现**：对话接口 `/api/ai/chat/send`（SSE 流式）+ 11 类查询工具共 **40 个 `@Tool` 方法**，覆盖订单/售后/商品/库存/采购/会员/供应商/物流/仓库/库存流水；首页 AI 简报 `/api/ai/brief`；前端 `ChatWidget` 对话组件；运营预警中销售额为零、退款过多、库存不足、发货积压 4 类已接入定时扫描推送。
-- **当前边界**：AI Tool 均为**只读查询**，暂不支持下单/改价等写操作；预警中「发货超时」「AI 异常分析」尚未接入扫描器；微信小店/快手/小红书的订单拉取尚未对接。
+- **已实现**：对话接口 `/api/ai/chat/send`（SSE 流式）+ 11 类查询工具共 **40 个 `@Tool` 方法**，覆盖订单/售后/商品/库存/采购/会员/供应商/物流/仓库/库存流水；首页 AI 简报 `/api/ai/brief`；前端 `ChatWidget` 对话组件；外部通知推送（飞书/钉钉/企微 Webhook + 通知渠道管理 + 失败自动重试）能力已就绪。
+- **当前边界**：AI Tool 均为**只读查询**，暂不支持下单/改价等写操作；运营预警扫描器（销售额为零/退款过多/库存不足/发货积压/发货超时/AI 异常分析共 6 类）框架已搭建，但定时任务当前被注释停用，其中「库存不足」「发货超时」为 TODO 空实现，故暂无自动触发的外推消息；微信小店/快手/小红书的订单拉取尚未对接。
 - **规划方向**：开发 MCP，将查询能力封装为工具开放给外部 AI 智能体调用；逐步补齐操作型 Tool、预警扫描器与平台拉取（状态见「4.1 核心特性」表）。
 
 ### 🔔 外部通知提醒——运营异常主动找上门
@@ -504,7 +502,7 @@ java -jar erp-api/target/erp-api.jar
 **🔔 通道二：外部 Webhook 推送（飞书/钉钉/企微）**
 - 在「系统设置 → 通知渠道」中配置 Webhook 地址
 - 支持飞书、钉钉（含签名校验）、企业微信
-- 运营异常自动推送：销售额为零、退款过多、库存不足、发货超时、AI 识别异常
+- 运营异常推送：覆盖销售额为零、退款过多、库存不足、发货积压、发货超时、AI 识别异常共 6 类（预警扫描器框架已就绪，定时任务启用后自动外推）
 - 推送失败自动重试（间隔 10 分钟）
 - 支持可视化「测试消息」验证配置是否正确
 
@@ -575,7 +573,8 @@ location /prod-api/ {
 
 | 服务 / 资源 | 说明 | 地址 |
 |---|---|---|
-| 🧰 官方部署服务 | 官方协助搭建环境，体验全部功能（体验 ¥300 / 生产 ¥3,000） | [open/service](https://qihangerp.cn/open/service?utm_source=erp) |
+| 🧑‍💻 付费入群 | ¥9.9 一次性，加入官方技术交流群，获取会员专属资料与版本更新动态 | [open/service](https://qihangerp.cn/open/service?utm_source=erp) |
+| 🧰 体验部署 | ¥300/次，官方协助搭建环境并部署开源版（支持官方镜像更新），当天交付 | [open/service](https://qihangerp.cn/open/service?utm_source=erp) |
 | 📘 快速上手指南 | 环境配置、3 步启动、常见报错速查、技术支持 | [open/docs/quickstart](https://qihangerp.cn/open/docs/quickstart.html?utm_source=erp) |
 | 📋 完整功能列表 | 13 大模块 80+ 功能点明细 | [open/gongneng](https://qihangerp.cn/open/gongneng/?utm_source=erp) |
 | 🔀 核心业务流程 | 5 条主链路图解 | [open/guanjianliucheng](https://qihangerp.cn/open/guanjianliucheng/?utm_source=erp) |
@@ -605,7 +604,7 @@ location /prod-api/ {
 **企业版核心能力（开源版不包含）：**
 
 * 🏢 **多商户 / 多仓库 / 多供应商独立子系统**：三级组织架构，各子系统独立处理业务
-* 🔌 **平台 API 无忧**：协助申请官方 API，或内置第三方 API 接口服务，无需自行申请 AppKey
+* 🔌 **平台 API 无忧**：协助申请官方 API，或内置第三方 API 接口服务。
 * ☁️ **云仓协同**：对接京东云仓等，订单直推云仓发货
 * 💰 **财务结算**：订单结算、费用管理、财务台账内置
 * 🚀 **微服务架构**：9 个微服务独立扩展，面向高并发设计（开源版为单体）
@@ -616,18 +615,18 @@ location /prod-api/ {
 
 **获取企业版：**
 
-* 👉 [在线预约演示](https://qihangerp.cn/contact.html?type=enterprise&utm_source=erp)（远程演示，按需定制方案）
-* 👉 [企业版主页](https://qihangerp.cn/enterprise/?utm_source=erp) · [企业版架构](https://qihangerp.cn/architecture.html?utm_source=erp) · [产品详情](https://qihangerp.cn/products/qihang-erp/?utm_source=erp)
+* 👉 [在线预约演示](https://qihangerp.cn/service/consult?utm_source=erp)（远程演示，按需定制方案）
+* 👉 [企业版主页](https://qihangerp.cn/products/?utm_source=erp) · [企业版架构](https://qihangerp.cn/architecture.html?utm_source=erp) · [产品详情](https://qihangerp.cn/products/qihang-erp/?utm_source=erp)
 * 👉 联系邮箱：qihangerp@qq.com
 
 
 
 ## 📱 关注我们
 
-|               公众号：启航电商ERP               |                服务号：启航数链                |                   个人号：码农老齐                   |
-|:-----------------------------------------------:|:----------------------------------------------:|:--------------------------------------------:|
-|          开源社区·开发者交流·开源服务           |           产品动态·行业方案·客户案例           |                技术实战·开源故事·创业心得                |
-| <img src="docs/wxmp_qherp.jpg" width="200px" /> | <img src="docs/wxmp_qhsl.jpg" width="200px" /> |<img src="docs/wxmp_qi.jpg" width="200px" /> |
+|               公众号：启航电商ERP               |
+|:-----------------------------------------------:|
+|          开源社区·开发者交流·开源服务           |
+| <img src="docs/wxmp_qherp.jpg" width="200px" /> |
 
 
 **感谢关注！我希望将从事电商 10 余年的行业经验沉淀在代码中，帮助大家真正提升经营效率。**

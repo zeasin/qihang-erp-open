@@ -102,35 +102,12 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- ============ Spring AI 2.0 + RAG 知识库 ============ -->
+        <!-- ============ Spring AI 2.0 ============ -->
         <!-- DeepSeek 模型 -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-model-deepseek</artifactId>
         </dependency>
-        <!-- PGVector 向量存储（配置 EmbeddingModel + 数据库后启用） -->
-        <!--        <dependency>-->
-        <!--            <groupId>org.springframework.ai</groupId>-->
-        <!--            <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>-->
-        <!--        </dependency>-->
-        <!-- RAG 支持 -->
-        <!--        <dependency>-->
-        <!--            <groupId>org.springframework.ai</groupId>-->
-        <!--            <artifactId>spring-ai-rag</artifactId>-->
-        <!--        </dependency>-->
-        <!-- 文档读取器（配合 RAG 使用） -->
-        <!--        <dependency>-->
-        <!--            <groupId>org.springframework.ai</groupId>-->
-        <!--            <artifactId>spring-ai-pdf-document-reader</artifactId>-->
-        <!--        </dependency>-->
-        <!--        <dependency>-->
-        <!--            <groupId>org.springframework.ai</groupId>-->
-        <!--            <artifactId>spring-ai-jsoup-document-reader</artifactId>-->
-        <!--        </dependency>-->
-        <!--        <dependency>-->
-        <!--            <groupId>org.springframework.ai</groupId>-->
-        <!--            <artifactId>spring-ai-tika-document-reader</artifactId>-->
-        <!--        </dependency>-->
         <!-- 聊天客户端核心库（渲染 LLM 通用依赖） -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
