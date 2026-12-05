@@ -8,6 +8,14 @@ export function listMerchant(query?: Record<string, any>) {
   })
 }
 
+export function pageListMerchant(query?: Record<string, any>) {
+  return request({
+    url: '/api/oms-api/merchant/pageList',
+    method: 'get',
+    params: query
+  })
+}
+
 export function pushGoodsToMerchant(data: Record<string, any>) {
   return request({
     url: '/api/erp-api/goods/pushGoodsToMerchant',
@@ -25,7 +33,11 @@ export function addMerchant(data: Record<string, any>) {
 }
 
 export function updateMerchant(data: Record<string, any>) {
-  return request({ url: '/api/oms-api/merchant/update', method: 'post', data })
+  return request({ url: '/api/oms-api/merchant/edit', method: 'put', data })
+}
+
+export function setMerchantLoginName(data: Record<string, any>) {
+  return request({ url: '/api/oms-api/merchant/setLoginName', method: 'post', data })
 }
 
 export function delMerchant(id: number | string) {

@@ -9,7 +9,6 @@ import cn.qihangerp.service.ErpMerchantService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.time.LocalDateTime;
 
@@ -32,21 +31,7 @@ public class MerchantController extends BaseController {
 
     @GetMapping("/pageList")
     public TableDataInfo pageList(MerchantQuery bo, PageQuery pageQuery) {
-        // 管理员
         PageResult<ErpMerchant> pageResult = merchantService.queryPageList(bo, pageQuery);
-        ErpMerchant self = new ErpMerchant();
-        self.setId(0L);
-        self.setName("总部自营");
-        if (pageResult.getRecords() != null) {
-            if (pageResult.getRecords().size() == 0) {
-                pageResult.setRecords(new ArrayList<ErpMerchant>());
-            }
-            pageResult.getRecords().add(0, self);
-
-        } else {
-            pageResult.setRecords(new ArrayList<ErpMerchant>());
-            pageResult.getRecords().add(0, self);
-        }
         return getDataTable(pageResult);
     }
 
@@ -60,6 +45,16 @@ public class MerchantController extends BaseController {
         return AjaxResult.success(list);
     }
 
+
+    @PostMapping("/setLoginName")
+    public AjaxResult setLoginName(@RequestBody MerchantAddBo bo)
+    {
+        if(bo.getId()==null) return AjaxResult.error("缺少参数：id");
+        if(bo.getLoginName()==null || bo.getLoginName().isBlank()) return AjaxResult.error("登录账号不能为空");
+        ResultVo<ErpMerchant> resultVo = merchantService.setLoginName(bo.getId(), bo, getUsername());
+        if (resultVo.getCode() == 0) return AjaxResult.success();
+        else return AjaxResult.error(resultVo.getMsg());
+    }
 
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)

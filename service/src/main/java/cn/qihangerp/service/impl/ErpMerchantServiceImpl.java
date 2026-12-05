@@ -18,9 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 /**
 * @author qilip
@@ -41,6 +41,7 @@ public class ErpMerchantServiceImpl extends ServiceImpl<ErpMerchantMapper, ErpMe
                 .eq(bo.getStatus()!=null,ErpMerchant::getStatus,bo.getStatus())
                 .like(StringUtils.hasText(bo.getNumber()),ErpMerchant::getNumber,bo.getNumber())
                 .like(StringUtils.hasText(bo.getUsci()),ErpMerchant::getUsci,bo.getUsci())
+                .like(StringUtils.hasText(bo.getLinkMan()),ErpMerchant::getLinkMan,bo.getLinkMan())
                 .like(StringUtils.hasText(bo.getMobile()),ErpMerchant::getMobile,bo.getMobile())
                 .eq(bo.getMerchantId()!=null,ErpMerchant::getId,bo.getMerchantId())
                 .like(StringUtils.hasText(bo.getName()),ErpMerchant::getName,bo.getName());
@@ -87,7 +88,7 @@ public class ErpMerchantServiceImpl extends ServiceImpl<ErpMerchantMapper, ErpMe
     public ResultVo<ErpMerchant> setLoginName(Long id,MerchantAddBo bo, String updateBy) {
         ErpMerchant merchant = mapper.selectById(id);
         if(merchant==null) return ResultVo.error("数据不存在");
-         if(!merchant.getLoginName().equals(bo.getLoginName())){
+         if(!Objects.equals(merchant.getLoginName(), bo.getLoginName())){
              // 新登陆账号
              ErpMerchant merchant1 = this.selectUserByUserName(bo.getLoginName());
              if(merchant1!=null) return ResultVo.error("登录账号已存在，请重新输入");
@@ -95,7 +96,9 @@ public class ErpMerchantServiceImpl extends ServiceImpl<ErpMerchantMapper, ErpMe
          ErpMerchant up = new ErpMerchant();
          up.setId(id);
          up.setLoginName(bo.getLoginName());
-         up.setPassword(bo.getLoginPwd());
+         if(StringUtils.hasText(bo.getLoginPwd())) {
+             up.setPassword(bo.getLoginPwd());
+         }
          up.setUpdateBy(updateBy);
          up.setUpdateTime(LocalDateTime.now());
          mapper.updateById(up);
