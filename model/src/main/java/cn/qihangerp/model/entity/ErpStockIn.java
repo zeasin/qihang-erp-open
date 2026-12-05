@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 入库单
- * @TableName wms_stock_in
+ * @TableName erp_stock_in
  */
 @Data
 public class ErpStockIn implements Serializable {

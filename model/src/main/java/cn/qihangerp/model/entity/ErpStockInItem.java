@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * 入库单明细
- * @TableName wms_stock_in_item
+ * @TableName erp_stock_in_item
  */
 @Data
 public class ErpStockInItem implements Serializable {

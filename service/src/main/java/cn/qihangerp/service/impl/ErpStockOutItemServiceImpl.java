@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
 * @author qilip
-* @description 针对表【wms_stock_out_item(出库单明细)】的数据库操作Service实现
+* @description 针对表【erp_stock_out_item(出库单明细)】的数据库操作Service实现
 * @createDate 2024-09-22 11:13:23
 */
 @AllArgsConstructor

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * 仓库仓位表
- * @TableName wms_warehouse_position
+ * @TableName erp_warehouse_position
  */
 @Data
 public class ErpWarehousePosition implements Serializable {

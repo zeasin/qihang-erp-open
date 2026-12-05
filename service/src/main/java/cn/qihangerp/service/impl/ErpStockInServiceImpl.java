@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 /**
 * @author qilip
-* @description 针对表【wms_stock_in(入库单)】的数据库操作Service实现
+* @description 针对表【erp_stock_in(入库单)】的数据库操作Service实现
 * @createDate 2024-09-22 16:10:08
 */
 @AllArgsConstructor
