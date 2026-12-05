@@ -10,7 +10,6 @@ import cn.qihangerp.model.bo.PushToCloudWarehouseOrderBo;
 import cn.qihangerp.model.vo.OrderDiscountVo;
 import cn.qihangerp.model.vo.SalesDailyVo;
 import cn.qihangerp.model.vo.WaitShipReportVo;
-import cn.qihangerp.service.msg.ErpOrderMessageService;
 import cn.qihangerp.service.OOrderService;
 import cn.qihangerp.service.ShopGoodsSkuService;
 import cn.qihangerp.service.ShopOrderService;
@@ -58,9 +57,6 @@ public class OOrderServiceImpl extends ServiceImpl<OOrderMapper, OOrder>
     private final OOrderItemMapper orderItemMapper;
     private final OOrderStockingMapper shipOrderMapper;
     private final OOrderStockingItemMapper shipOrderItemMapper;
-    private final ErpOrderMessageService erpOrderMessageService;
-    private final ErpSalesOrderMapper erpSalesOrderMapper;
-    private final ErpSalesOrderItemMapper erpSalesOrderItemMapper;
     private final ShopGoodsSkuService shopGoodsSkuMappingService;
     private final OShopMapper oShopMapper;
     private final ErpLogisticsCompanyMapper erpLogisticsCompanyMapper;
@@ -432,19 +428,6 @@ public class OOrderServiceImpl extends ServiceImpl<OOrderMapper, OOrder>
         } else {
             log.error("===========同步shopOrder====没有找到shopOrderItem");
         }
-    }
-
-    /**
-     * ERP订单(内销订单)通知
-     *
-     * @param
-     * @return
-     */
-    @Transactional
-    @Override
-    public ResultVo<Long> erpOrderMessage(String orderNum) {
-        log.info("Erp订单消息处理" + orderNum);
-        return erpOrderMessageService.erpOrderMessage(orderNum);
     }
 
     @Override
@@ -912,17 +895,7 @@ public class OOrderServiceImpl extends ServiceImpl<OOrderMapper, OOrder>
             orderItemMapper.updateById(orderItemUpdate);
 
             // 更新店铺子订单
-            if( erpOrder.getShopType().intValue() == EnumShopType.ERP_ORDER.getIndex()){
-                // 更新子订单
-                ErpSalesOrderItem erpSalesOrderItemUpdate = new ErpSalesOrderItem();
-                erpSalesOrderItemUpdate.setOrderStatus(2);
-                erpSalesOrderItemUpdate.setShipStatus(2);
-                erpSalesOrderItemUpdate.setUpdateTime(LocalDateTime.now());
-                erpSalesOrderItemUpdate.setUpdateBy("本地手动发货");
-                erpSalesOrderItemMapper.update(erpSalesOrderItemUpdate,new LambdaQueryWrapper<ErpSalesOrderItem>().eq(ErpSalesOrderItem::getSubOrderNum, orderItem.getSubOrderNum()));
-            }
-            //else if(erpOrder.getShopType().intValue() == EnumShopType.TANG_LANG.getIndex() || erpOrder.getShopType().intValue() == EnumShopType.OFFLINE.getIndex()){
-            else{
+            {
                 ShopOrderItem shopOrderItemUpdate = new ShopOrderItem();
                 shopOrderItemUpdate.setOrderStatus(2);
                 shopOrderItemUpdate.setShipStatus(2);
@@ -947,41 +920,7 @@ public class OOrderServiceImpl extends ServiceImpl<OOrderMapper, OOrder>
         orderMapper.updateById(update);
 
         // 更新店铺订单
-        if( erpOrder.getShopType().intValue() == EnumShopType.ERP_ORDER.getIndex()){
-            // 销售订单
-            List<ErpSalesOrder> erpSalesOrders = erpSalesOrderMapper.selectList(
-                    new LambdaQueryWrapper<ErpSalesOrder>()
-//                    .eq(OfflineOrder::getShopId, erpOrder.getShopId())
-                            .eq(ErpSalesOrder::getOrderNum, erpOrder.getOrderNum()));
-            if(!erpSalesOrders.isEmpty()){
-                for(var off : erpSalesOrders) {
-                    if (off.getOrderStatus() == 1) {
-                        log.info("========ERP销售订单待发货状态=====更新发货状态=====");
-                        ErpSalesOrder erpSalesOrderUpdate = new ErpSalesOrder();
-                        erpSalesOrderUpdate.setId(off.getId());
-                        erpSalesOrderUpdate.setOrderStatus(2);
-                        erpSalesOrderUpdate.setUpdateBy("本地手动发货");
-                        erpSalesOrderUpdate.setUpdateTime(LocalDateTime.now());
-                        erpSalesOrderUpdate.setShipType(0);
-                        erpSalesOrderUpdate.setShippingTime(LocalDateTime.now());
-                        erpSalesOrderUpdate.setShippingNumber(shipBo.getShippingNumber());
-                        erpSalesOrderUpdate.setShippingCompany(erpLogisticsCompany.getName());
-                        erpSalesOrderMapper.updateById(erpSalesOrderUpdate);
-
-//                        // 更新子订单
-//                        OfflineOrderItem orderItemUpdate = new OfflineOrderItem();
-//                        orderItemUpdate.setOrderStatus(2);
-//                        orderItemUpdate.setUpdateTime(LocalDateTime.now());
-//                        orderItemUpdate.setUpdateBy("手动发货");
-//                        offlineOrderItemMapper.update(orderItemUpdate,new LambdaQueryWrapper<OfflineOrderItem>().eq(OfflineOrderItem::getOrderId, offlineOrderUpdate.getId()));
-                    }else{
-                        log.info("==========ERP销售订单不是待发货状态==========不更新");
-                    }
-                }
-            }
-        }
-//        else  if(erpOrder.getShopType().intValue() == EnumShopType.TANG_LANG.getIndex() || erpOrder.getShopType().intValue() == EnumShopType.OFFLINE.getIndex()){
-        else{
+        {
             // 之前的螳螂系统的发货订单保存在shopOrder，现在是所有店铺订单都保存到shopOrder，所以发货都更新shopOrder表
             List<ShopOrder> shopOrders = shopOrderService.list(new LambdaQueryWrapper<ShopOrder>()
                     .eq(ShopOrder::getShopType, erpOrder.getShopType())

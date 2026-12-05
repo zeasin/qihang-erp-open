@@ -5,7 +5,6 @@ import cn.qihangerp.enums.EnumOOrderStatus;
 import cn.qihangerp.enums.EnumShipType;
 import cn.qihangerp.mapper.*;
 import cn.qihangerp.model.entity.*;
-import cn.qihangerp.model.request.SaleOrderAfterAddRequest;
 import cn.qihangerp.model.entity.ErpSupplier;
 import cn.qihangerp.model.bo.RefundProcessingBo;
 import cn.qihangerp.model.bo.RefundSearchBo;
@@ -45,8 +44,6 @@ public class ORefundServiceImpl extends ServiceImpl<ORefundMapper, ORefund>
     private final OOrderStockingMapper orderStockingMapper;
     private final OOrderStockingItemMapper orderStockingItemMapper;
     private final OGoodsSkuMapper goodsSkuMapper;
-    private final ErpSalesOrderMapper erpSalesOrderMapper;
-    private final ErpSalesOrderItemMapper erpSalesOrderItemMapper;
 //    private final ShopGoodsSkuMappingService shopGoodsSkuMappingService;
     private final ShopGoodsSkuService shopGoodsSkuService;
     private final ShopGoodsMapper shopGoodsMapper;
@@ -2360,76 +2357,6 @@ public class ORefundServiceImpl extends ServiceImpl<ORefundMapper, ORefund>
         return ResultVo.success();
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    @Override
-    public ResultVo<Long> addSaleOrderAfter(SaleOrderAfterAddRequest addRequest) {
-        ErpSalesOrderItem erpSalesOrderItem = erpSalesOrderItemMapper.selectById(addRequest.getOrderItemId());
-        if(erpSalesOrderItem ==null) return ResultVo.error("订单item数据不存在");
-        else if (erpSalesOrderItem.getRefundStatus()!=1) {
-            return ResultVo.error("已申请售后，不能继续申请！");
-        }else if (erpSalesOrderItem.getOrderStatus()==1) {
-            return ResultVo.error("未发货子订单，不能申请售后，如需取消请到订单列表中取消！");
-        }
-
-        ErpSalesOrder erpSalesOrder = erpSalesOrderMapper.selectById(erpSalesOrderItem.getOrderId());
-        if(erpSalesOrder ==null) return ResultVo.error("订单数据不存在");
-        else if(erpSalesOrder.getOrderStatus().intValue()==1){
-            // 未发货订单，不能售后
-            return ResultVo.error("未发货订单不能售后，可以前去订单列表中取消！");
-        }
-        else if(erpSalesOrder.getOrderStatus().intValue()!=2&& erpSalesOrder.getOrderStatus().intValue()!=101){
-            return ResultVo.error("订单状态不允许添加售后");
-        }
-
-        ORefund refund = new ORefund();
-        refund.setRefundNum("SA"+ DateUtils.format(LocalDateTime.now(),"yyyyMMdd")+"-"+System.currentTimeMillis()/1000);
-        //类型(1-售前退款 10-退货 20-换货 30-维修 40-大家电安装 50-大家电移机 60-大家电增值服务 70-上门维修 90-优鲜赔 80-补发商品 100-试用收回 11-仅退款)
-        refund.setRefundType(addRequest.getType());
-        refund.setShopId(0L);
-        refund.setShopType(0);
-        refund.setOrderAmount(erpSalesOrder.getAmount());
-        refund.setRefundFee(addRequest.getRefundAmount());
-        refund.setRefundReason(addRequest.getReasonType());
-        refund.setOrderNum(erpSalesOrder.getOrderNum());
-        refund.setOrderItemNum(erpSalesOrderItem.getSubOrderNum());
-        refund.setSkuId(erpSalesOrderItem.getSkuId());
-        refund.setSkuNum(erpSalesOrderItem.getSkuNum());
-        refund.setGoodsId(erpSalesOrderItem.getGoodsId());
-        refund.setGoodsSkuId(erpSalesOrderItem.getGoodsSkuId());
-        refund.setHasGoodReturn(addRequest.getHasGoodReturn());
-        refund.setGoodsName(erpSalesOrderItem.getGoodsTitle());
-        refund.setGoodsImage(erpSalesOrderItem.getGoodsImg());
-        refund.setGoodsSku(erpSalesOrderItem.getGoodsSpec());
-        refund.setQuantity(erpSalesOrderItem.getQuantity());
-        refund.setRemark(addRequest.getRemark());
-        refund.setSendLogisticsCode(erpSalesOrder.getShippingNumber());
-        refund.setSendLogisticsCompany(erpSalesOrder.getShippingCompany());
-        refund.setHasProcessing(0);
-        refund.setMerchantId(0L);
-        refund.setErpStatus(0);
-        refund.setStatus(10001);
-        refund.setCreateTime(LocalDateTime.now());
-        refund.setCreateBy("手动添加售后");
-        mapper.insert(refund);
-        // 更新自己的状态
-        ErpSalesOrderItem itemUpdate = new ErpSalesOrderItem();
-        itemUpdate.setId(addRequest.getOrderItemId());
-        itemUpdate.setRefundCount(erpSalesOrderItem.getQuantity());
-        itemUpdate.setRefundStatus(2);
-        itemUpdate.setUpdateBy("手动添加售后");
-        itemUpdate.setUpdateTime(LocalDateTime.now());
-        erpSalesOrderItemMapper.updateById(itemUpdate);
-
-        // 更新订单库
-        OOrderItem orderItem = new OOrderItem();
-        orderItem.setRefundStatus(2);
-        orderItem.setRefundCount(erpSalesOrderItem.getQuantity());
-        orderItem.setUpdateBy("手动添加售后");
-        orderItem.setUpdateTime(LocalDateTime.now());
-        orderItemMapper.update(orderItem,new LambdaQueryWrapper<OOrderItem>().eq(OOrderItem::getSubOrderNum, erpSalesOrderItem.getSubOrderNum()));
-
-        return ResultVo.success();
-    }
 }
 
 

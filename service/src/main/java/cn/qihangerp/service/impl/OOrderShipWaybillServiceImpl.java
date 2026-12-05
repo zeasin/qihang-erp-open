@@ -44,8 +44,6 @@ public class OOrderShipWaybillServiceImpl extends ServiceImpl<OOrderShipWaybillM
     private final OOrderStockingItemMapper orderStockingItemMapper;
     private final OOrderItemMapper orderItemMapper;
     private final OOrderService oOrderService;
-    private final ErpSalesOrderMapper erpSalesOrderMapper;
-    private final ErpSalesOrderItemMapper erpSalesOrderItemMapper;
     private final ShopOrderItemMapper shopOrderItemMapper;
     private final ShopOrderMapper shopOrderMapper;
     private final ErpStockOutMapper stockOutMapper;
@@ -902,18 +900,7 @@ public class OOrderShipWaybillServiceImpl extends ServiceImpl<OOrderShipWaybillM
                     stockOutItemList.add(stockOutItem);
 
                     // 更新原始订单item状态
-                    if (shipOrder.getShopType().intValue() == EnumShopType.ERP_ORDER.getIndex()) {
-                        // 更新销售订单item状态
-                        ErpSalesOrderItem erpSalesOrderItem = new ErpSalesOrderItem();
-                        erpSalesOrderItem.setShipStatus(2);
-                        erpSalesOrderItem.setUpdateBy("仓库取号发货");
-                        erpSalesOrderItem.setUpdateTime(LocalDateTime.now());
-                        erpSalesOrderItemMapper.update(erpSalesOrderItem, new LambdaQueryWrapper<ErpSalesOrderItem>()
-                                .eq(ErpSalesOrderItem::getSubOrderNum, item.getSubOrderNum())
-                                .eq(ErpSalesOrderItem::getShopId, shipOrder.getShopId()));
-                    }
-//            else if (shipOrder.getShopType().intValue() == EnumShopType.TANG_LANG.getIndex() || shipOrder.getShopType().intValue() == EnumShopType.OFFLINE.getIndex()) {
-                    else{
+                    {
                         ShopOrderItem shopOrderItem = new ShopOrderItem();
                         shopOrderItem.setShipStatus(2);
                         shopOrderItem.setUpdateOn(LocalDateTime.now());
@@ -966,40 +953,7 @@ public class OOrderShipWaybillServiceImpl extends ServiceImpl<OOrderShipWaybillM
         }
         // 更新店铺订单（仅线下订单、螳螂订单）
         // 更新店铺订单
-        if (shipOrder.getShopType().intValue() == EnumShopType.ERP_ORDER.getIndex()) {
-            // 销售订单
-            List<ErpSalesOrder> erpSalesOrders = erpSalesOrderMapper.selectList(
-                    new LambdaQueryWrapper<ErpSalesOrder>()
-//                                .eq(OfflineOrder::getShopId, erpOrder.getShopId())
-                            .eq(ErpSalesOrder::getOrderNum, shipOrder.getOrderNum()));
-
-            for (var off : erpSalesOrders) {
-                log.info("========ERP销售订单待发货状态=====更新发货状态=====");
-                List<ErpSalesOrderItem> erpSalesOrderItems = erpSalesOrderItemMapper.selectList(new LambdaQueryWrapper<ErpSalesOrderItem>()
-                        .eq(ErpSalesOrderItem::getOrderId, off.getId())
-                        .lt(ErpSalesOrderItem::getShipStatus, EnumShipStatus.ALL.getIndex()));//小于2
-
-                ErpSalesOrder erpSalesOrderUpdate = new ErpSalesOrder();
-                erpSalesOrderUpdate.setId(off.getId());
-                if (erpSalesOrderItems.isEmpty()) {
-                    // 全部发货
-                    erpSalesOrderUpdate.setOrderStatus(EnumOOrderStatus.SHIPPED.getIndex());
-                    erpSalesOrderUpdate.setUpdateBy("仓库取号发货-全部发货完成");
-                } else {
-                    // 部分发货
-                    erpSalesOrderUpdate.setOrderStatus(EnumOOrderStatus.SHIPPED_BF.getIndex());
-                    erpSalesOrderUpdate.setUpdateBy("仓库取号发货-部分发货");
-                }
-                erpSalesOrderUpdate.setUpdateTime(LocalDateTime.now());
-                erpSalesOrderUpdate.setShipType(shipOrder.getType());
-                erpSalesOrderUpdate.setShippingTime( LocalDateTime.now() );
-                erpSalesOrderUpdate.setShippingNumber(shipOrder.getWaybillCode());
-                erpSalesOrderUpdate.setShippingCompany(shipOrder.getWaybillCompany());
-                erpSalesOrderMapper.updateById(erpSalesOrderUpdate);
-            }
-        }
-//        }else  if(shipOrder.getShopType().intValue() == EnumShopType.TANG_LANG.getIndex() || shipOrder.getShopType().intValue() == EnumShopType.OFFLINE.getIndex()) {
-        else {
+        {
             // 店铺订单
             List<ShopOrder> shopOrders = shopOrderMapper.selectList(new LambdaQueryWrapper<ShopOrder>()
                     .eq(ShopOrder::getShopType, shipOrder.getShopType())

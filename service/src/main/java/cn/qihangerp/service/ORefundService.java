@@ -1,6 +1,5 @@
 package cn.qihangerp.service;
 
-import cn.qihangerp.model.request.SaleOrderAfterAddRequest;
 import cn.qihangerp.model.entity.ORefund;
 import cn.qihangerp.model.bo.RefundProcessingBo;
 import cn.qihangerp.model.bo.RefundSearchBo;
@@ -46,11 +45,4 @@ public interface ORefundService extends IService<ORefund> {
      * @return
      */
     ResultVo<Long> refundProcessing(RefundProcessingBo processingBo, String createBy);
-
-    /**
-     * 添加销售订单售后
-     * @param addRequest
-     * @return
-     */
-    ResultVo<Long> addSaleOrderAfter(SaleOrderAfterAddRequest addRequest);
 }

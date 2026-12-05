@@ -23,7 +23,6 @@ import java.util.List;
 */
 public interface OOrderService extends IService<OOrder> {
 
-    ResultVo<Long> erpOrderMessage(String orderNum);
     ResultVo<Long> shopOrderMessage(Long shopOrderId);
     List<OOrder> getList(OOrder order);
     PageResult<OOrder> queryPageList(OrderSearchRequest bo, PageQuery pageQuery);
