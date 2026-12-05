@@ -66,7 +66,7 @@
       </el-form-item>
     </el-form>
 
-    <PopupSkuList @data-from-select="handleDataFromPopup" :btn="1" :supplier-id="selectedSupplierId" ref="popupRef" />
+    <PopupSkuList @data-from-select="handleDataFromPopup" :btn="1" ref="popupRef" />
   </div>
 </template>
 
@@ -77,7 +77,6 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 import { listAllSupplier } from '@/api/goods/supplier'
 import { addPurchaseOrder } from '@/api/purchase/purchaseOrder'
-import { searchSku } from '@/api/goods/goods'
 import { limitDecimalLength, stringToNumber } from '@/utils/numberInput'
 import PopupSkuList from '@/views/goods/PopupSkuList.vue'
 import ImagePreview from '@/components/ImagePreview/index.vue'
@@ -103,10 +102,8 @@ const rules = reactive<Record<string, any>>({
 })
 
 const supplierList = ref<any[]>([])
-const selectedSupplierId = ref<number|null>(null)
 
-function supplierChange(val: number) {
-  selectedSupplierId.value = val
+function supplierChange() {
   form.goodsList = []
   form.orderAmount = 0
 }
@@ -130,25 +127,6 @@ function handleDataFromPopup(data: any) {
         form.goodsList.push(item)
       }
     })
-  }
-  // 如果有供应商，查询供应商报价
-  if (selectedSupplierId.value && data?.length > 0) {
-    const skuIds = data.map((d: any) => d.id).filter(Boolean)
-    if (skuIds.length > 0) {
-      searchSku({ supplierId: selectedSupplierId.value, ids: skuIds.join(','), pageSize: 200 }).then((res: any) => {
-        const supplierPrices = (res.rows || []).reduce((map: any, sku: any) => {
-          if (sku.supplierPrice) map[sku.skuId || sku.id] = sku.supplierPrice
-          return map
-        }, {})
-        form.goodsList.forEach((item: any) => {
-          const sid = item.skuId || item.id
-          if (supplierPrices[sid]) {
-            item.purPrice = supplierPrices[sid]
-          }
-        })
-        calcAmount()
-      })
-    }
   }
   calcAmount()
 }

@@ -37,16 +37,10 @@ const viewsMap: Record<string, () => Promise<any>> = {
   'goods/product_lib/sku_list': () => import('@/views/goods/product_lib/sku_list.vue'),
   'goods/create': () => import('@/views/goods/create.vue'),
   'goods/PopupSkuList': () => import('@/views/goods/PopupSkuList.vue'),
-  'vendor/product/index': () => import('@/views/vendor/product/index.vue'),
-  'vendor/product': () => import('@/views/vendor/product/index.vue'),
-  'vendor/product/goods_list': () => import('@/views/vendor/product/goods_list.vue'),
-  'vendor/product/goods_sku_list': () => import('@/views/vendor/product/goods_sku_list.vue'),
-  'vendor/product/price': () => import('@/views/vendor/product/price.vue'),
   'vendor/supply/index': () => import('@/views/vendor/supply/index.vue'),
   'vendor/stock/index': () => import('@/views/vendor/stock/index.vue'),
   'vendor/customer/index': () => import('@/views/vendor/customer/index.vue'),
   'vendor/stockup/index': () => import('@/views/vendor/stockup/index.vue'),
-  'supplier_product_list': () => import('@/views/vendor/product/goods_list.vue'),
   'purchase/order': () => import('@/views/purchase/order/index.vue'),
   'purchase/order/index': () => import('@/views/purchase/order/index.vue'),
   'purchase/order/list': () => import('@/views/purchase/order/list.vue'),
@@ -151,7 +145,6 @@ const viewsMap: Record<string, () => Promise<any>> = {
   'shipping/cloud_warehouse/manual_ship.vue': () => import('@/views/shipping/cloud_warehouse/manual_ship.vue'),
   'shipping/cloud_warehouse/manual_ship': () => import('@/views/shipping/cloud_warehouse/manual_ship.vue'),
   'shop/order/create': () => import('@/views/shop/order/create.vue'),
-  'scm/price/AdminQuoteReview': () => import('@/views/scm/price/AdminQuoteReview.vue'),
 }
 
 function loadView(view: string) {

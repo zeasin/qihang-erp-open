@@ -1,1 +1,0 @@
-<template><div class="app-container"><el-alert title="报价审核管理（待完善）" type="warning" :closable="false" show-icon /></div></template>

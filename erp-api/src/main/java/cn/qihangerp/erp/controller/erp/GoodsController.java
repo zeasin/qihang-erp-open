@@ -12,8 +12,6 @@ import cn.qihangerp.service.OGoodsBrandService;
 import cn.qihangerp.service.OGoodsCategoryService;
 import cn.qihangerp.service.OGoodsService;
 import cn.qihangerp.service.OGoodsSkuService;
-import cn.qihangerp.mapper.ErpSupplierProductItemMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.AllArgsConstructor;
 import net.sourceforge.pinyin4j.PinyinHelper;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,7 +36,6 @@ public class GoodsController extends BaseController
 {
     private final OGoodsService goodsService;
     private final OGoodsSkuService skuService;
-    private final ErpSupplierProductItemMapper supplierProductItemMapper;
     private final OGoodsBrandService goodsBrandService;
     private final OGoodsCategoryService goodsCategoryService;
     /**
@@ -46,30 +43,13 @@ public class GoodsController extends BaseController
      * 条件：商品编码、SKU、商品名称
      */
     @GetMapping("/searchSku")
-    public TableDataInfo searchSkuBy(Long goodsId, String keyword, Long supplierId)
+    public TableDataInfo searchSkuBy(Long goodsId, String keyword)
     {
         if(goodsId!=null&&goodsId>0){
             List<OGoodsSku> oGoodsSkus = goodsService.querySkuByGoodsId(goodsId);
             return getDataTable(oGoodsSkus);
         }else {
             List<GoodsSpecListVo> list = goodsService.searchGoodsSpec(keyword);
-            // 如果有供应商ID，查询供应商价格
-            if (supplierId != null && list != null && !list.isEmpty()) {
-                for (GoodsSpecListVo vo : list) {
-                    if (vo.getSkuId() != null) {
-                        try {
-                            Long skuIdLong = Long.parseLong(vo.getSkuId());
-                            var item = supplierProductItemMapper.selectOne(new LambdaQueryWrapper<ErpSupplierProductItem>()
-                                    .eq(ErpSupplierProductItem::getSupplierId, supplierId)
-                                    .eq(ErpSupplierProductItem::getErpGoodsSkuId, skuIdLong)
-                                    .last("LIMIT 1"));
-                            if (item != null && item.getPrice() != null) {
-                                vo.setSupplierPrice(item.getPrice());
-                            }
-                        } catch (NumberFormatException ignored) {}
-                    }
-                }
-            }
             return getDataTable(list);
         }
     }

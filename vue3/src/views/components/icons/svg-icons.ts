@@ -11,8 +11,8 @@ const svgIcons: string[] = [
   'order', 'orderSelltment', 'password', 'pdd', 'pdf', 'people', 'peoples', 'phone',
   'post', 'print', 'qq', 'question', 'radio', 'rate', 'recycle', 'redis-list', 'redis',
   'row', 'sales', 'search', 'select', 'server', 'shop', 'shopping', 'shopRefund',
-  'size', 'skill', 'slider', 'star', 'stock', 'stock1', 'stockin', 'supplierGoods',
-  'supplierGoodsPrice', 'swagger', 'switch', 'system', 'tab', 'table', 'tao',
+  'size', 'skill', 'slider', 'star', 'stock', 'stock1', 'stockin',
+  'swagger', 'switch', 'system', 'tab', 'table', 'tao',
   'textarea', 'theme', 'time-range', 'time', 'tool', 'tree-table', 'tree',
   'upload', 'user', 'validCode', 'vendorWaitShip', 'waitShip', 'wechat', 'wei',
   'xhs', 'zip'

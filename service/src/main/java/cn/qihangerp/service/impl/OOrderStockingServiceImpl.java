@@ -57,8 +57,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
     private final ShopGoodsSkuService shopGoodsSkuMappingService;
     private final ErpWarehouseService erpWarehouseService;
     private final ErpSupplierCustomerMapper supplierCustomerMapper;
-    private final ErpSupplierProductItemService supplierProductItemService;
-    private final ErpSupplierProductItemMapper supplierProductItemMapper;
 
 
     /**
@@ -110,28 +108,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                 return ResultVo.error("订单库商品明细没有找到商品库绑定关系");
             }
 
-            // 供应商：先找到供应商商品SKU，再获取仓库商品ID
-            Long warehouseGoodsId = null;
-            ErpSupplierProductItem supplierProductItem = supplierProductItemMapper.selectOne(
-                    new LambdaQueryWrapper<ErpSupplierProductItem>()
-                            .eq(ErpSupplierProductItem::getSupplierId, supplierId)
-                            .eq(ErpSupplierProductItem::getErpGoodsSkuId, goodsSkuId)
-            );
-            if (supplierProductItem == null || supplierProductItem.getWarehouseGoodsId() == null||supplierProductItem.getWarehouseGoodsId()==0) {
-                log.error("订单商品在供应商中不存在，跳过发货：商品SKU ID={}, 供应商ID={}",
-                        goodsSkuId, supplierId);
-                // 更新订单item备注
-                OOrderItem updateOrderItem = new OOrderItem();
-                updateOrderItem.setId(item.getId());
-                updateOrderItem.setUpdateTime(LocalDateTime.now());
-                updateOrderItem.setUpdateBy("供应商商品不存在");
-                updateOrderItem.setRemark("供应商商品不存在");
-                orderItemService.updateById(updateOrderItem);
-                fail++;
-                return ResultVo.error("订单商品:"+goodsSkuId+"在供应商中不存在");
-            }
-            warehouseGoodsId = supplierProductItem.getWarehouseGoodsId();
-
             // 查出商品所对应的供应商(没有供应商的，不是供应商发货的，一律不分配)
             OOrderStockingItem shipOrderItem = new OOrderStockingItem();
             shipOrderItem.setMerchantId(item.getMerchantId());
@@ -145,7 +121,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
             shipOrderItem.setProductId(item.getProductId());
             shipOrderItem.setGoodsId(item.getGoodsId());
             shipOrderItem.setGoodsSkuId(item.getGoodsSkuId());
-            shipOrderItem.setWarehouseGoodsId(warehouseGoodsId);
             shipOrderItem.setRefundStatus(item.getRefundStatus());
             shipOrderItem.setGoodsName(item.getGoodsTitle());
             shipOrderItem.setGoodsNum(item.getGoodsNum());
@@ -563,12 +538,8 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                     continue;
                 }
 
-                // 校验商品在供应商中是否存在
                 List<OOrderStockingItem> stockingItemList = new ArrayList<>();
-                boolean hasError = false;
                 for (OOrderItem item : items) {
-                    Long goodsSkuId = item.getGoodsSkuId();
-                    Long goodsId = item.getGoodsId();
                     if (item.getGoodsSkuId() == null || item.getGoodsSkuId() == 0) {
                         log.error("订单商品未绑定商品库，itemId={}", item.getId());
                         OOrderItem updateOrderItem = new OOrderItem();
@@ -577,24 +548,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                         updateOrderItem.setUpdateBy("商品未绑定商品库");
                         updateOrderItem.setRemark("商品未绑定商品库");
                         orderItemService.updateById(updateOrderItem);
-                        hasError = true;
-                        fail++;
-                        continue;
-                    }
-                    ErpSupplierProductItem supplierProductItem = supplierProductItemMapper.selectOne(
-                            new LambdaQueryWrapper<ErpSupplierProductItem>()
-                                    .eq(ErpSupplierProductItem::getSupplierId, supplierId)
-                                    .eq(ErpSupplierProductItem::getErpGoodsSkuId, goodsSkuId)
-                    );
-                    if (supplierProductItem == null || supplierProductItem.getWarehouseGoodsId() == null || supplierProductItem.getWarehouseGoodsId() == 0) {
-                        log.error("订单商品在供应商中不存在：skuId={}, supplierId={}", goodsSkuId, supplierId);
-                        OOrderItem updateOrderItem = new OOrderItem();
-                        updateOrderItem.setId(item.getId());
-                        updateOrderItem.setUpdateTime(LocalDateTime.now());
-                        updateOrderItem.setUpdateBy("供应商商品不存在");
-                        updateOrderItem.setRemark("供应商商品不存在");
-                        orderItemService.updateById(updateOrderItem);
-                        hasError = true;
                         fail++;
                         continue;
                     }
@@ -611,7 +564,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                     stockingItem.setProductId(item.getProductId());
                     stockingItem.setGoodsId(item.getGoodsId());
                     stockingItem.setGoodsSkuId(item.getGoodsSkuId());
-                    stockingItem.setWarehouseGoodsId(supplierProductItem.getWarehouseGoodsId());
                     stockingItem.setRefundStatus(item.getRefundStatus());
                     stockingItem.setGoodsName(item.getGoodsTitle());
                     stockingItem.setGoodsNum(item.getGoodsNum());
@@ -801,17 +753,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                         continue;
                     }
 
-                    ErpSupplierProductItem supplierProductItem = supplierProductItemMapper.selectOne(
-                            new LambdaQueryWrapper<ErpSupplierProductItem>()
-                                    .eq(ErpSupplierProductItem::getSupplierId, supplierId)
-                                    .eq(ErpSupplierProductItem::getErpGoodsSkuId, goodsSkuId)
-                    );
-                    if (supplierProductItem == null || supplierProductItem.getWarehouseGoodsId() == null || supplierProductItem.getWarehouseGoodsId() == 0) {
-                        log.error("订单商品在供应商中不存在：skuId={}, supplierId={}", goodsSkuId, supplierId);
-                        fail++;
-                        continue;
-                    }
-
                     OOrderStockingItem stockingItem = new OOrderStockingItem();
                     stockingItem.setShipOrderId(shipOrder.getId());
                     stockingItem.setMerchantId(order.getMerchantId());
@@ -824,7 +765,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                     stockingItem.setProductId(item.getProductId());
                     stockingItem.setGoodsId(item.getGoodsId());
                     stockingItem.setGoodsSkuId(item.getGoodsSkuId());
-                    stockingItem.setWarehouseGoodsId(supplierProductItem.getWarehouseGoodsId());
                     stockingItem.setRefundStatus(item.getRefundStatus());
                     stockingItem.setGoodsName(item.getGoodsTitle());
                     stockingItem.setGoodsNum(item.getGoodsNum());
@@ -999,28 +939,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                         return ResultVo.error("订单库商品明细没有找到商品库绑定关系");
                     }
                     
-                    // 供应商：先找到供应商商品SKU，再获取仓库商品ID
-                    Long warehouseGoodsId = null;
-                    ErpSupplierProductItem supplierProductItem = supplierProductItemMapper.selectOne(
-                        new LambdaQueryWrapper<ErpSupplierProductItem>()
-                            .eq(ErpSupplierProductItem::getSupplierId, shipperId)
-                            .eq(ErpSupplierProductItem::getErpGoodsSkuId, goodsSkuId)
-                    );
-                    if (supplierProductItem == null || supplierProductItem.getWarehouseGoodsId() == null||supplierProductItem.getWarehouseGoodsId()==0) {
-                        log.error("订单商品在供应商中不存在，跳过发货：商品SKU ID={}, 供应商ID={}", 
-                                goodsSkuId, shipperId);
-                        // 更新订单item备注
-                        OOrderItem updateOrderItem = new OOrderItem();
-                        updateOrderItem.setId(item.getId());
-                        updateOrderItem.setUpdateTime(LocalDateTime.now());
-                        updateOrderItem.setUpdateBy("供应商商品不存在");
-                        updateOrderItem.setRemark("供应商商品不存在");
-                        orderItemService.updateById(updateOrderItem);
-                        fail++;
-                        continue;
-                    }
-                    warehouseGoodsId = supplierProductItem.getWarehouseGoodsId();
-
                     // 添加供应商发货子订单
                     OOrderStockingItem shipOrderItem = new OOrderStockingItem();
                     shipOrderItem.setMerchantId(shipOrder.getMerchantId());
@@ -1047,7 +965,6 @@ public class OOrderStockingServiceImpl extends ServiceImpl<OOrderStockingMapper,
                     shipOrderItem.setCreateTime(LocalDateTime.now());
                     shipOrderItem.setCreateBy(shipOrder.getCreateBy());
                     shipOrderItem.setShipOrderId(shipOrder.getId());
-                    shipOrderItem.setWarehouseGoodsId(warehouseGoodsId); // 设置仓库商品ID
                     shipOrderItemService.save(shipOrderItem);
 
                     // 更新OOrderItem
