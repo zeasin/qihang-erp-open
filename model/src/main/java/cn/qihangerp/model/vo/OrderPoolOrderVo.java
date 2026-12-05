@@ -72,6 +72,16 @@ public class OrderPoolOrderVo {
     private Long waybillAccountId;
     /** 面单账号名称 */
     private String waybillAccountName;
+    /** 发货仓ID（erp_shipper.id） */
+    private Long shipperId;
+    /** 发货仓类型（EnumShipType） */
+    private Integer shipperType;
+    /** 发货仓名称快照 */
+    private String shipperName;
+    /** 发货快递（erp_ship_logistics.id） */
+    private Long shipLogisticsId;
+    /** 发货快递名称（展示） */
+    private String shipLogisticsName;
     /** 是否已分配面单账号 */
     private Boolean allocated;
     /** 商品摘要 */

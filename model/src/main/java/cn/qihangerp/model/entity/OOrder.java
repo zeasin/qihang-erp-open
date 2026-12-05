@@ -305,6 +305,22 @@ public class OOrder implements Serializable {
      * 电子面单账号ID（发货分配）
      */
     private Long waybillAccountId;
+    /**
+     * 发货仓ID（erp_shipper.id，工作台批量设置/放行前置）
+     */
+    private Long shipperId;
+    /**
+     * 发货仓类型（EnumShipType）
+     */
+    private Integer shipperType;
+    /**
+     * 发货仓名称快照
+     */
+    private String shipperName;
+    /**
+     * 发货快递（erp_ship_logistics.id，工作台批量设置/放行前置）
+     */
+    private Long shipLogisticsId;
     private Integer shareStatus; // 分账状态：0未分账，1已分账
     private LocalDateTime shareTime; // 分账时间
 

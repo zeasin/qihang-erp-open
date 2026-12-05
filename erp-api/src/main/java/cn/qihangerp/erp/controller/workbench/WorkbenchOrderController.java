@@ -5,6 +5,8 @@ import cn.qihangerp.common.PageQuery;
 import cn.qihangerp.common.TableDataInfo;
 import cn.qihangerp.enums.EnumUserType;
 import cn.qihangerp.model.bo.OrderAddressBo;
+import cn.qihangerp.model.bo.OrderBatchShipLogisticsBo;
+import cn.qihangerp.model.bo.OrderBatchShipperBo;
 import cn.qihangerp.model.bo.OrderCancelBo;
 import cn.qihangerp.model.bo.OrderExceptionBo;
 import cn.qihangerp.model.bo.OrderMemoBo;
@@ -122,6 +124,38 @@ public class WorkbenchOrderController extends BaseController {
         }
         List<Long> merchantIds = merchantId == null ? null : List.of(merchantId);
         var result = orderService.release(bo, merchantIds, getUsername());
+        if (result.getCode() == 0) return AjaxResult.success(result.getData());
+        return AjaxResult.error(result.getMsg());
+    }
+
+    /**
+     * 批量设置发货快递（放行前置，逐单返回结果）
+     */
+    @PostMapping("/batchShipLogistics")
+    public AjaxResult batchShipLogistics(@RequestBody OrderBatchShipLogisticsBo bo) {
+        log.info("======工作台批量设置发货快递======{}", bo);
+        Long merchantId = resolveMerchantId();
+        if (merchantId != null && merchantId == -1L) {
+            return AjaxResult.error("仅总部与商户端可操作");
+        }
+        List<Long> merchantIds = merchantId == null ? null : List.of(merchantId);
+        var result = orderService.batchSetShipLogistics(bo, merchantIds, getUsername());
+        if (result.getCode() == 0) return AjaxResult.success(result.getData());
+        return AjaxResult.error(result.getMsg());
+    }
+
+    /**
+     * 批量设置发货仓（放行前置，逐单返回结果）
+     */
+    @PostMapping("/batchShipper")
+    public AjaxResult batchShipper(@RequestBody OrderBatchShipperBo bo) {
+        log.info("======工作台批量设置发货仓======{}", bo);
+        Long merchantId = resolveMerchantId();
+        if (merchantId != null && merchantId == -1L) {
+            return AjaxResult.error("仅总部与商户端可操作");
+        }
+        List<Long> merchantIds = merchantId == null ? null : List.of(merchantId);
+        var result = orderService.batchSetShipper(bo, merchantIds, getUsername());
         if (result.getCode() == 0) return AjaxResult.success(result.getData());
         return AjaxResult.error(result.getMsg());
     }

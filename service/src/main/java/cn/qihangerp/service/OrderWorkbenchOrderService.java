@@ -4,6 +4,8 @@ import cn.qihangerp.common.PageQuery;
 import cn.qihangerp.common.PageResult;
 import cn.qihangerp.common.ResultVo;
 import cn.qihangerp.model.bo.OrderAddressBo;
+import cn.qihangerp.model.bo.OrderBatchShipLogisticsBo;
+import cn.qihangerp.model.bo.OrderBatchShipperBo;
 import cn.qihangerp.model.bo.OrderCancelBo;
 import cn.qihangerp.model.bo.OrderExceptionBo;
 import cn.qihangerp.model.bo.OrderMemoBo;
@@ -49,6 +51,16 @@ public interface OrderWorkbenchOrderService {
      * 批量审核放行（逐单校验，部分失败留池返回原因，成功不回滚）
      */
     ResultVo<OrderReleaseResultVo> release(OrderReleaseBo bo, List<Long> merchantIds, String username);
+
+    /**
+     * 批量设置发货快递（放行前置；逐单返回结果）
+     */
+    ResultVo<OrderReleaseResultVo> batchSetShipLogistics(OrderBatchShipLogisticsBo bo, List<Long> merchantIds, String username);
+
+    /**
+     * 批量设置发货仓（放行前置；逐单返回结果）
+     */
+    ResultVo<OrderReleaseResultVo> batchSetShipper(OrderBatchShipperBo bo, List<Long> merchantIds, String username);
 
     /**
      * 已放行订单撤回异常池（audit_status 1→2，未发货前置守卫）

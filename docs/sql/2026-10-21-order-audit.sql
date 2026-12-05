@@ -74,25 +74,7 @@ CREATE TABLE `o_order_tag`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '订单处理工作台-订单标签字典' ROW_FORMAT = DYNAMIC;
 
 -- ------------------------------------------------------------
--- 4. o_order_search_scheme：组合条件方案
--- ------------------------------------------------------------
-DROP TABLE IF EXISTS `o_order_search_scheme`;
-CREATE TABLE `o_order_search_scheme`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '方案id，自增',
-  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '方案名称',
-  `conditions` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '筛选条件JSON（前端筛选面板生成）',
-  `merchant_id` bigint NOT NULL DEFAULT 0 COMMENT '商户ID（0=总部公共方案）',
-  `op_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '创建人',
-  `sort` int NOT NULL DEFAULT 0 COMMENT '排序号，越小越靠前',
-  `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态（0停用 1启用）',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_merchant_status`(`merchant_id` ASC, `status` ASC, `sort` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '订单处理工作台-组合条件方案' ROW_FORMAT = DYNAMIC;
-
--- ------------------------------------------------------------
--- 5. oms_shop_waybill_account：面单账号绑定发货主体（打单发货阶段使用）
+-- 4. oms_shop_waybill_account：面单账号绑定发货主体（打单发货阶段使用）
 -- ------------------------------------------------------------
 ALTER TABLE `oms_shop_waybill_account`
   ADD COLUMN `shipper_type` int NULL DEFAULT NULL COMMENT '发货主体类型（EnumShipType：0店铺自用 100/110/200云仓 300供应商）' AFTER `merchant_id`,
@@ -100,7 +82,7 @@ ALTER TABLE `oms_shop_waybill_account`
   ADD COLUMN `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态（0停用 1启用）' AFTER `shipper_id`;
 
 -- ------------------------------------------------------------
--- 6. 人工审单开关（开源版默认开启：平台拉单进入待审核）
+-- 5. 人工审单开关（开源版默认开启：平台拉单进入待审核）
 -- ------------------------------------------------------------
 INSERT INTO `sys_config`
   (`config_name`, `config_key`, `config_value`, `config_type`, `create_by`, `create_time`, `remark`)
@@ -108,7 +90,7 @@ VALUES
   ('订单人工审单开关', 'order.manual_audit.enabled', 'true', 'Y', 'admin', NOW(), 'true=拉单进入待审核池；false=拉单自动放行');
 
 -- ------------------------------------------------------------
--- 7. 订单审核菜单（订单管理 > 订单审核）
+-- 6. 订单审核菜单（订单管理 > 订单审核）
 -- ------------------------------------------------------------
 INSERT INTO `sys_menu`
   (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)

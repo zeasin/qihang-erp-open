@@ -4619,6 +4619,10 @@ CREATE TABLE `o_order`  (
   `cancel_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '取消原因',
   `waybill_status` int NULL DEFAULT 0 COMMENT '取号状态：0未取号 1已取号 2已打印 3已发货 10手动发货',
   `waybill_account_id` bigint NULL DEFAULT NULL COMMENT '面单账号ID（oms_shop_waybill_account.id）',
+  `shipper_id` bigint NULL DEFAULT NULL COMMENT '发货仓ID（erp_shipper.id，放行前置）',
+  `shipper_type` int NULL DEFAULT NULL COMMENT '发货仓类型（EnumShipType）',
+  `shipper_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '发货仓名称快照',
+  `ship_logistics_id` bigint NULL DEFAULT NULL COMMENT '发货快递（erp_ship_logistics.id，放行前置）',
   `share_status` int NULL DEFAULT 0 COMMENT '分账状态：0未分账，1已分账',
   `share_time` datetime NULL DEFAULT NULL COMMENT '分账时间',
   `settlement_status` int NULL DEFAULT 0 COMMENT '结算状态：0-未结算，1-已结算',
@@ -4728,28 +4732,6 @@ CREATE TABLE `o_order_tag`  (
 
 -- ----------------------------
 -- Records of o_order_tag
--- ----------------------------
-
--- ----------------------------
--- Table structure for o_order_search_scheme
--- ----------------------------
-DROP TABLE IF EXISTS `o_order_search_scheme`;
-CREATE TABLE `o_order_search_scheme`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '方案id，自增',
-  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '方案名称',
-  `conditions` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '筛选条件JSON（前端筛选面板生成）',
-  `merchant_id` bigint NOT NULL DEFAULT 0 COMMENT '商户ID（0=总部公共方案）',
-  `op_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '创建人',
-  `sort` int NOT NULL DEFAULT 0 COMMENT '排序号，越小越靠前',
-  `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态（0停用 1启用）',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_merchant_status`(`merchant_id` ASC, `status` ASC, `sort` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '订单处理工作台-组合条件方案' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of o_order_search_scheme
 -- ----------------------------
 
 -- ----------------------------

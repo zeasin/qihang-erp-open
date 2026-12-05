@@ -32,6 +32,16 @@ export function releaseOrders(data: Record<string, any>) {
   return request({ url: '/api/erp-api/orderWorkbench/order/release', method: 'post', data })
 }
 
+// 批量设置发货快递（放行前置）
+export function batchSetShipLogistics(data: Record<string, any>) {
+  return request({ url: '/api/erp-api/orderWorkbench/order/batchShipLogistics', method: 'post', data })
+}
+
+// 批量设置发货仓（放行前置）
+export function batchSetShipper(data: Record<string, any>) {
+  return request({ url: '/api/erp-api/orderWorkbench/order/batchShipper', method: 'post', data })
+}
+
 // 已放行订单撤回异常池（未发货前置）
 export function withdrawToException(data: Record<string, any>) {
   return request({ url: '/api/erp-api/orderWorkbench/order/withdrawException', method: 'post', data })
@@ -96,36 +106,6 @@ export function deleteTag(id: number | string) {
 // 批量打标/撤标（action：1打标 0撤标；orderIds 为字符串ID列表）
 export function applyTags(data: Record<string, any>) {
   return request({ url: '/api/erp-api/orderWorkbench/tag/apply', method: 'post', data })
-}
-
-// ==================== 组合条件方案（/orderWorkbench/scheme） ====================
-
-export function listSchemes(query?: Record<string, any>) {
-  return request({ url: '/api/erp-api/orderWorkbench/scheme/list', method: 'get', params: query })
-}
-
-export function schemeOptions() {
-  return request({ url: '/api/erp-api/orderWorkbench/scheme/options', method: 'get' })
-}
-
-export function getScheme(id: number | string) {
-  return request({ url: '/api/erp-api/orderWorkbench/scheme/' + id, method: 'get' })
-}
-
-export function addScheme(data: Record<string, any>) {
-  return request({ url: '/api/erp-api/orderWorkbench/scheme', method: 'post', data })
-}
-
-export function editScheme(data: Record<string, any>) {
-  return request({ url: '/api/erp-api/orderWorkbench/scheme', method: 'put', data })
-}
-
-export function deleteScheme(id: number | string) {
-  return request({ url: '/api/erp-api/orderWorkbench/scheme/' + id, method: 'delete' })
-}
-
-export function setSchemeStatus(data: Record<string, any>) {
-  return request({ url: '/api/erp-api/orderWorkbench/scheme/status', method: 'put', data })
 }
 
 // ==================== 拆单（/orderWorkbench/split） ====================

@@ -12,20 +12,6 @@
       </el-tab-pane>
     </el-tabs>
 
-    <!-- 查询方案栏 -->
-    <div class="scheme-bar">
-      <span class="scheme-title">常用方案：</span>
-      <el-button
-        v-for="s in schemeList"
-        :key="s.id"
-        size="small"
-        :type="activeSchemeId === s.id ? 'primary' : ''"
-        @click="applyScheme(s)"
-      >{{ s.name }}</el-button>
-      <el-button size="small" link type="primary" @click="saveAsScheme">保存为方案</el-button>
-      <el-button size="small" link @click="openSchemeManage">方案管理</el-button>
-    </div>
-
     <!-- 筛选条件 -->
     <el-form v-show="showSearch" :model="filters" size="small" :inline="true" label-width="88px" class="filter-form">
       <el-form-item label="订单号">
@@ -139,6 +125,12 @@
       <el-col v-if="activePool === 'pending' || activePool === 'exception'" :span="1.5">
         <el-button type="success" size="small" :disabled="!selectedRows.length" @click="openRelease(selectedRows)">批量放行</el-button>
       </el-col>
+      <el-col v-if="activePool === 'pending' || activePool === 'exception'" :span="1.5">
+        <el-button size="small" :disabled="!selectedRows.length" @click="openBatchShipLogistics">设发货快递</el-button>
+      </el-col>
+      <el-col v-if="activePool === 'pending' || activePool === 'exception'" :span="1.5">
+        <el-button size="small" :disabled="!selectedRows.length" @click="openBatchShipper">设发货仓</el-button>
+      </el-col>
       <el-col v-if="activePool === 'pending'" :span="1.5">
         <el-button type="warning" size="small" :disabled="!selectedRows.length" @click="openToException(selectedRows)">批量转异常</el-button>
       </el-col>
@@ -239,6 +231,9 @@
             <el-tag size="small" :type="auditTagType(scope.row.auditStatus)">{{ scope.row.auditStatusName || auditName(scope.row.auditStatus) }}</el-tag>
             <el-tag size="small" :type="shipTagType(scope.row.shipStatus)">{{ shipStatusName(scope.row.shipStatus) }}</el-tag>
             <el-tag v-if="waybillText(scope.row)" size="small" type="info">{{ waybillText(scope.row) }}</el-tag>
+          </div>
+          <div v-if="activePool === 'pending' || activePool === 'exception'" class="sub-line">
+            发货仓：{{ scope.row.shipperName || '未设置' }} · 快递：{{ scope.row.shipLogisticsName || '未设置' }}
           </div>
           <div
             v-if="(activePool === 'pending' || activePool === 'exception') && scope.row.canRelease === false"
@@ -379,7 +374,7 @@
         type="info"
         :closable="false"
         show-icon
-        title="开源版第一期放行无需面单账号，放行后订单进入「待发货」池，按手动发货流程处理。"
+        title="放行前须先批量设置发货仓与发货快递；放行后订单进入「待发货」池，按手动发货流程处理。"
         class="mb12"
       />
       <div class="dialog-tip">已选 <b>{{ releaseRows.length }}</b> 单</div>
@@ -395,7 +390,7 @@
     </el-dialog>
 
     <!-- 放行结果 -->
-    <el-dialog v-model="releaseResultVisible" title="放行结果" width="680px" append-to-body>
+    <el-dialog v-model="releaseResultVisible" :title="resultTitle" width="680px" append-to-body>
       <el-alert
         type="warning"
         :closable="false"
@@ -636,31 +631,28 @@
       </template>
     </el-dialog>
 
-    <!-- 方案管理 -->
-    <el-dialog v-model="schemeManageVisible" title="查询方案管理" width="920px" append-to-body>
-      <div class="mb8">
-        <el-button type="primary" size="small" @click="saveAsScheme">保存当前筛选为方案</el-button>
-        <el-button size="small" @click="loadSchemeRows">刷新</el-button>
-      </div>
-      <el-table v-loading="schemeLoading" :data="schemeRows" size="small" border max-height="420">
-        <el-table-column label="方案名称" prop="name" min-width="140" />
-        <el-table-column label="查询条件" min-width="320" show-overflow-tooltip>
-          <template #default="scope">{{ describeConditions(scope.row.conditions) }}</template>
-        </el-table-column>
-        <el-table-column label="排序" prop="sort" width="70" align="center" />
-        <el-table-column label="状态" width="90" align="center">
-          <template #default="scope">
-            <el-switch :model-value="scope.row.status === 1" @change="toggleSchemeStatus(scope.row, $event)" />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="260" align="center">
-          <template #default="scope">
-            <el-button link type="primary" size="small" @click="renameScheme(scope.row)">重命名</el-button>
-            <el-button link type="primary" size="small" @click="overwriteScheme(scope.row)">用当前筛选覆盖</el-button>
-            <el-button link type="danger" size="small" @click="removeScheme(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+    <!-- 批量设置发货快递 -->
+    <el-dialog v-model="batchLogisticsVisible" title="批量设置发货快递" width="480px" append-to-body>
+      <div class="dialog-tip">已选 <b>{{ selectedRows.length }}</b> 单，设置后作为放行前置条件</div>
+      <el-select v-model="batchShipLogisticsId" filterable placeholder="请选择发货快递" style="width: 100%">
+        <el-option v-for="l in shipLogisticsList" :key="l.id" :label="l.name" :value="l.id" />
+      </el-select>
+      <template #footer>
+        <el-button @click="batchLogisticsVisible = false">取消</el-button>
+        <el-button type="primary" :loading="batchSubmitting" @click="submitBatchShipLogistics">确认设置</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量设置发货仓 -->
+    <el-dialog v-model="batchShipperVisible" title="批量设置发货仓" width="480px" append-to-body>
+      <div class="dialog-tip">已选 <b>{{ selectedRows.length }}</b> 单，设置后作为放行前置条件</div>
+      <el-select v-model="batchShipperId" filterable placeholder="请选择发货仓" style="width: 100%">
+        <el-option v-for="s in shipperList" :key="s.id" :label="s.name" :value="s.id" />
+      </el-select>
+      <template #footer>
+        <el-button @click="batchShipperVisible = false">取消</el-button>
+        <el-button type="primary" :loading="batchSubmitting" @click="submitBatchShipper">确认设置</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -689,15 +681,13 @@ import {
   setTagStatus,
   deleteTag,
   applyTags,
-  listSchemes,
-  schemeOptions,
-  addScheme,
-  editScheme,
-  deleteScheme,
-  setSchemeStatus,
+  batchSetShipLogistics,
+  batchSetShipper,
   splitPreview,
   splitSubmit
 } from '@/api/order/workbench'
+import { listShipLogistics } from '@/api/shipping/shipLogistics'
+import { shipperOptions } from '@/api/erp/shipper'
 import { listPlatform, listShop } from '@/api/shop/shop'
 import { listWarehouse } from '@/api/wms/warehouse'
 import { listSupplier } from '@/api/goods/supplier'
@@ -751,8 +741,8 @@ const filters = reactive<any>(defaultFilters())
 const platformList = ref<any[]>([])
 const shopList = ref<any[]>([])
 const tagList = ref<any[]>([])
-const schemeList = ref<any[]>([])
-const activeSchemeId = ref<number | null>(null)
+const shipLogisticsList = ref<any[]>([])
+const shipperList = ref<any[]>([])
 const warehouseList = ref<any[]>([])
 const supplierList = ref<any[]>([])
 const logisticsList = ref<any[]>([])
@@ -805,9 +795,12 @@ async function loadTagList() {
   tagList.value = Array.from(map.values())
 }
 
-function loadSchemes() {
-  schemeOptions().then((res: any) => {
-    schemeList.value = res.data || []
+function loadReleaseOptions() {
+  listShipLogistics({ status: 1 }).then((res: any) => {
+    shipLogisticsList.value = res.data || res.rows || []
+  }).catch(() => {})
+  shipperOptions().then((res: any) => {
+    shipperList.value = res.data || []
   }).catch(() => {})
 }
 
@@ -895,7 +888,6 @@ function handleQuery() {
 function resetQuery() {
   Object.assign(filters, defaultFilters())
   orderTimeRange.value = null
-  activeSchemeId.value = null
   handleQuery()
 }
 
@@ -1055,6 +1047,7 @@ const releaseSubmitting = ref(false)
 const releaseRows = ref<any[]>([])
 const releaseRemark = ref('')
 const releaseResultVisible = ref(false)
+const resultTitle = ref('放行结果')
 const releaseResult = reactive<any>({ successCount: 0, failCount: 0, failures: [] })
 
 function openRelease(rows: any[]) {
@@ -1079,6 +1072,7 @@ function submitRelease() {
       const data = res.data || {}
       releaseVisible.value = false
       if (Number(data.failCount || 0) > 0) {
+        resultTitle.value = '放行结果'
         releaseResult.successCount = data.successCount || 0
         releaseResult.failCount = data.failCount || 0
         releaseResult.failures = (data.items || [])
@@ -1532,165 +1526,86 @@ function removeTagRow(row: any) {
     }).catch(() => {})
 }
 
-// ==================== 查询方案 ====================
+// ==================== 批量设置发货快递/发货仓（放行前置） ====================
 
-const schemeManageVisible = ref(false)
-const schemeLoading = ref(false)
-const schemeRows = ref<any[]>([])
+const batchLogisticsVisible = ref(false)
+const batchShipperVisible = ref(false)
+const batchSubmitting = ref(false)
+const batchShipLogisticsId = ref<number | null>(null)
+const batchShipperId = ref<number | null>(null)
 
-const conditionLabels: Record<string, string> = {
-  orderNums: '多单号',
-  goodsKeyword: '商品',
-  receiverName: '收件人',
-  receiverMobile: '手机号',
-  shopType: '平台',
-  shopId: '店铺',
-  buyerMemo: '买家留言',
-  sellerMemo: '卖家备注',
-  hasBuyerMemo: '含买家留言',
-  tagIds: '标签',
-  amountMin: '实付起',
-  amountMax: '实付止',
-  shipperCategory: '发货方',
-  orderTimeRange: '下单时间',
-  sortField: '排序字段',
-  sortOrder: '排序方向'
-}
-
-function collectConditions() {
-  const conditions: any = {}
-  Object.keys(conditionLabels).forEach((key) => {
-    if (key === 'tagIds') {
-      if (filters.tagIds.length) conditions.tagIds = [...filters.tagIds]
-    } else if (key === 'orderTimeRange') {
-      if (orderTimeRange.value && orderTimeRange.value.length === 2) {
-        conditions.orderTimeRange = [...orderTimeRange.value]
-      }
-    } else if (key === 'hasBuyerMemo') {
-      if (filters.hasBuyerMemo) conditions.hasBuyerMemo = true
-    } else if (key === 'amountMin' || key === 'amountMax' || key === 'shopType' || key === 'shopId') {
-      if (filters[key] !== null && filters[key] !== undefined && filters[key] !== '') conditions[key] = filters[key]
-    } else if (filters[key]) {
-      conditions[key] = filters[key]
-    }
-  })
-  return conditions
-}
-
-function applyScheme(scheme: any) {
-  let conditions: any = {}
-  try {
-    conditions = JSON.parse(scheme.conditions || '{}')
-  } catch {
-    conditions = {}
+function openBatchShipLogistics() {
+  if (!selectedRows.value.length) {
+    ElMessage.warning('请先勾选订单')
+    return
   }
-  Object.assign(filters, defaultFilters())
-  Object.keys(conditionLabels).forEach((key) => {
-    if (key === 'tagIds' || key === 'orderTimeRange') return
-    if (conditions[key] !== undefined && conditions[key] !== null) filters[key] = conditions[key]
-  })
-  filters.tagIds = Array.isArray(conditions.tagIds) ? conditions.tagIds.map(Number) : []
-  orderTimeRange.value = Array.isArray(conditions.orderTimeRange) && conditions.orderTimeRange.length === 2
-    ? conditions.orderTimeRange
-    : null
-  activeSchemeId.value = scheme.id
-  handleQuery()
+  if (!shipLogisticsList.value.length) loadReleaseOptions()
+  batchShipLogisticsId.value = null
+  batchLogisticsVisible.value = true
 }
 
-function saveAsScheme() {
-  ElMessageBox.prompt('请输入方案名称', '保存为方案', {
-    inputValue: '',
-    inputPlaceholder: '例如：待审核-加急订单',
-    inputValidator: (value: string) => (!!value && !!value.trim()) || '方案名称不能为空'
-  }).then(({ value }) => {
-    return addScheme({
-      name: value.trim(),
-      conditions: JSON.stringify(collectConditions()),
-      sort: schemeList.value.length,
-      status: 1
-    }).then(() => {
-      ElMessage.success('方案已保存')
-      loadSchemes()
-      if (schemeManageVisible.value) loadSchemeRows()
-    })
-  }).catch(() => {})
+function openBatchShipper() {
+  if (!selectedRows.value.length) {
+    ElMessage.warning('请先勾选订单')
+    return
+  }
+  if (!shipperList.value.length) loadReleaseOptions()
+  batchShipperId.value = null
+  batchShipperVisible.value = true
 }
 
-function openSchemeManage() {
-  schemeManageVisible.value = true
-  loadSchemeRows()
-}
-
-function loadSchemeRows() {
-  schemeLoading.value = true
-  listSchemes({ pageNum: 1, pageSize: 200 }).then((res: any) => {
-    schemeRows.value = res.rows || []
+function submitBatchShipLogistics() {
+  if (!batchShipLogisticsId.value) {
+    ElMessage.warning('请选择发货快递')
+    return
+  }
+  batchSubmitting.value = true
+  batchSetShipLogistics({
+    ids: selectedRows.value.map((r) => r.id),
+    shipLogisticsId: batchShipLogisticsId.value
+  }).then((res: any) => {
+    batchLogisticsVisible.value = false
+    handleBatchSetResult(res.data || {}, '设置发货快递结果')
   }).finally(() => {
-    schemeLoading.value = false
+    batchSubmitting.value = false
   })
 }
 
-function renameScheme(row: any) {
-  ElMessageBox.prompt('请输入新的方案名称', '重命名方案', {
-    inputValue: row.name,
-    inputValidator: (value: string) => (!!value && !!value.trim()) || '方案名称不能为空'
-  }).then(({ value }) => {
-    return editScheme({ id: row.id, name: value.trim() }).then(() => {
-      ElMessage.success('方案已重命名')
-      loadSchemeRows()
-      loadSchemes()
-    })
-  }).catch(() => {})
-}
-
-function overwriteScheme(row: any) {
-  ElMessageBox.confirm(`确认用当前筛选条件覆盖方案「${row.name}」？`, '提示', { type: 'warning' })
-    .then(() => editScheme({ id: row.id, conditions: JSON.stringify(collectConditions()) }))
-    .then(() => {
-      ElMessage.success('方案条件已更新')
-      loadSchemeRows()
-    }).catch(() => {})
-}
-
-function toggleSchemeStatus(row: any, value: any) {
-  const status = value ? 1 : 0
-  setSchemeStatus({ id: row.id, status }).then(() => {
-    row.status = status
-    loadSchemes()
-  })
-}
-
-function removeScheme(row: any) {
-  ElMessageBox.confirm(`确认删除方案「${row.name}」？`, '提示', { type: 'warning' })
-    .then(() => deleteScheme(row.id))
-    .then(() => {
-      ElMessage.success('方案已删除')
-      loadSchemeRows()
-      loadSchemes()
-    }).catch(() => {})
-}
-
-function describeConditions(conditionsText: any) {
-  if (!conditionsText) return '—'
-  try {
-    const conditions = JSON.parse(conditionsText)
-    const parts: string[] = []
-    Object.keys(conditionLabels).forEach((key) => {
-      const value = conditions[key]
-      if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) return
-      if (key === 'shopType') parts.push(`平台:${platformName(value)}`)
-      else if (key === 'shopId') parts.push(`店铺:${shopName(value)}`)
-      else if (key === 'orderTimeRange') parts.push(`下单:${value.join(' ~ ')}`)
-      else if (key === 'tagIds') {
-        parts.push('标签:' + value.map((id: any) => tagMap.value.get(Number(id))?.name || '#' + id).join(','))
-      } else {
-        parts.push(`${conditionLabels[key]}:${value}`)
-      }
-    })
-    return parts.join('；') || '—'
-  } catch {
-    return String(conditionsText)
+function submitBatchShipper() {
+  if (!batchShipperId.value) {
+    ElMessage.warning('请选择发货仓')
+    return
   }
+  batchSubmitting.value = true
+  batchSetShipper({
+    ids: selectedRows.value.map((r) => r.id),
+    shipperId: batchShipperId.value
+  }).then((res: any) => {
+    batchShipperVisible.value = false
+    handleBatchSetResult(res.data || {}, '设置发货仓结果')
+  }).finally(() => {
+    batchSubmitting.value = false
+  })
+}
+
+/** 批量设置结果：成功直接提示，失败复用结果弹窗 */
+function handleBatchSetResult(data: any, title: string) {
+  resultTitle.value = title
+  const failCount = Number(data.failCount || 0)
+  if (failCount > 0) {
+    releaseResult.successCount = data.successCount || 0
+    releaseResult.failCount = failCount
+    releaseResult.failures = (data.items || [])
+      .filter((item: any) => !item.success)
+      .map((item: any) => ({
+        ...item,
+        orderNum: selectedRows.value.find((r) => Number(r.id) === Number(item.id))?.orderNum || ''
+      }))
+    releaseResultVisible.value = true
+  } else {
+    ElMessage.success(`设置成功 ${data.successCount || selectedRows.value.length} 单`)
+  }
+  refreshAll()
 }
 
 // ==================== 初始化 ====================
@@ -1699,7 +1614,7 @@ onMounted(() => {
   loadPlatforms()
   loadIdentityAndShops()
   loadTagList()
-  loadSchemes()
+  loadReleaseOptions()
   loadSplitOptions()
   refreshAll()
 })
@@ -1726,19 +1641,6 @@ onMounted(() => {
   font-size: 12px;
   line-height: 18px;
   text-align: center;
-}
-
-.scheme-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding-bottom: 8px;
-}
-
-.scheme-title {
-  color: #606266;
-  font-size: 13px;
 }
 
 .filter-form {

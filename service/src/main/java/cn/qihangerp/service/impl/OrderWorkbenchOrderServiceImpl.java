@@ -11,6 +11,8 @@ import cn.qihangerp.enums.EnumOrderRole;
 import cn.qihangerp.enums.EnumShipStatus;
 import cn.qihangerp.enums.EnumShipType;
 import cn.qihangerp.enums.EnumWaybillStatus;
+import cn.qihangerp.mapper.ErpShipLogisticsMapper;
+import cn.qihangerp.mapper.ErpShipperMapper;
 import cn.qihangerp.mapper.ErpSupplierMapper;
 import cn.qihangerp.mapper.ErpWarehouseMapper;
 import cn.qihangerp.mapper.OOrderItemMapper;
@@ -19,11 +21,15 @@ import cn.qihangerp.mapper.OOrderStockingMapper;
 import cn.qihangerp.mapper.OrderTagMapper;
 import cn.qihangerp.mapper.ShopWaybillAccountMapper;
 import cn.qihangerp.model.bo.OrderAddressBo;
+import cn.qihangerp.model.bo.OrderBatchShipLogisticsBo;
+import cn.qihangerp.model.bo.OrderBatchShipperBo;
 import cn.qihangerp.model.bo.OrderCancelBo;
 import cn.qihangerp.model.bo.OrderExceptionBo;
 import cn.qihangerp.model.bo.OrderMemoBo;
 import cn.qihangerp.model.bo.OrderReleaseBo;
 import cn.qihangerp.model.bo.OrderWithdrawBo;
+import cn.qihangerp.model.entity.ErpShipLogistics;
+import cn.qihangerp.model.entity.ErpShipper;
 import cn.qihangerp.model.entity.ErpSupplier;
 import cn.qihangerp.model.entity.ErpWarehouse;
 import cn.qihangerp.model.entity.OOrder;
@@ -50,6 +56,7 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -97,6 +104,8 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
     private final ShopWaybillAccountMapper shopWaybillAccountMapper;
     private final ErpSupplierMapper erpSupplierMapper;
     private final ErpWarehouseMapper erpWarehouseMapper;
+    private final ErpShipperMapper erpShipperMapper;
+    private final ErpShipLogisticsMapper erpShipLogisticsMapper;
 
     // ==================== 状态池查询 ====================
 
@@ -374,11 +383,16 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
                     OrderPoolOrderVo cv = new OrderPoolOrderVo();
                     cv.setOrderNum(child.getOrderNum());
                     String msg = checkChildStructure(child, childItemMap.getOrDefault(child.getId(), List.of()));
+                    if (msg == null) msg = checkReleaseSubject(child.getShipperId(), child.getShipLogisticsId());
                     cv.setCanRelease(msg == null);
                     cv.setCanReleaseMsg(msg);
                     childVos.add(cv);
                 }
                 String masterMsg = checkMasterStructure(unit, items, childVos);
+                // 未拆分时校验主单自身发货仓/发货快递；已拆分时子单校验已覆盖
+                if (masterMsg == null && children.isEmpty()) {
+                    masterMsg = checkReleaseSubject(unit.getShipperId(), unit.getShipLogisticsId());
+                }
                 vo.setCanRelease(masterMsg == null);
                 vo.setCanReleaseMsg(masterMsg);
                 if (children.isEmpty()) {
@@ -390,9 +404,21 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
                     if (childAccounts.size() == 1) {
                         vo.setWaybillAccountId(childAccounts.iterator().next());
                     }
+                    // 子单发货仓/快递一致时回显到主单行
+                    Set<Long> childShippers = children.stream().map(OOrder::getShipperId)
+                            .filter(Objects::nonNull).collect(Collectors.toSet());
+                    if (childShippers.size() == 1) vo.setShipperId(childShippers.iterator().next());
+                    Set<Long> childLogistics = children.stream().map(OOrder::getShipLogisticsId)
+                            .filter(Objects::nonNull).collect(Collectors.toSet());
+                    if (childLogistics.size() == 1) vo.setShipLogisticsId(childLogistics.iterator().next());
+                    if (vo.getShipperName() == null) {
+                        vo.setShipperName(children.stream().map(OOrder::getShipperName)
+                                .filter(StringUtils::hasText).findFirst().orElse(null));
+                    }
                 }
             } else {
                 String msg = checkChildStructure(unit, items);
+                if (msg == null) msg = checkReleaseSubject(unit.getShipperId(), unit.getShipLogisticsId());
                 vo.setCanRelease(msg == null);
                 vo.setCanReleaseMsg(msg);
                 vo.setAllocated(unit.getWaybillAccountId() != null);
@@ -412,7 +438,26 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
                 }
             });
         }
+        // 发货快递名称批量填充
+        Set<Long> logisticsIds = rows.stream().map(OrderPoolOrderVo::getShipLogisticsId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        if (!logisticsIds.isEmpty()) {
+            Map<Long, String> logisticsNameMap = erpShipLogisticsMapper.selectBatchIds(logisticsIds).stream()
+                    .collect(Collectors.toMap(ErpShipLogistics::getId, ErpShipLogistics::getName, (a, b) -> a));
+            rows.forEach(r -> {
+                if (r.getShipLogisticsId() != null) {
+                    r.setShipLogisticsName(logisticsNameMap.get(r.getShipLogisticsId()));
+                }
+            });
+        }
         return rows;
+    }
+
+    /** 放行前置：必须已设置发货仓与发货快递 */
+    private String checkReleaseSubject(Long shipperId, Long shipLogisticsId) {
+        if (shipperId == null) return "请先设置发货仓";
+        if (shipLogisticsId == null) return "请先设置发货快递";
+        return null;
     }
 
     /**
@@ -704,6 +749,10 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
         Integer role = order.getOrderRole() == null ? EnumOrderRole.MASTER.getCode() : order.getOrderRole();
         if (role == EnumOrderRole.CHILD.getCode()) {
             // 直接勾选子订单：按发货单元独立放行
+            String subjectMsg = checkReleaseSubject(order.getShipperId(), order.getShipLogisticsId());
+            if (subjectMsg != null) {
+                return subjectMsg;
+            }
             List<OOrderItem> childItems = listChildItems(id);
             String structureMsg = checkChildStructure(order, childItems);
             if (structureMsg != null) {
@@ -728,6 +777,10 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
                 .eq(OOrderItem::getItemRole, 0));
         List<OOrder> childOrders = listValidChildOrders(Long.parseLong(order.getId()));
         if (childOrders.isEmpty()) {
+            String subjectMsg = checkReleaseSubject(order.getShipperId(), order.getShipLogisticsId());
+            if (subjectMsg != null) {
+                return subjectMsg;
+            }
             String structureMsg = checkMasterStructure(order, masterItems, List.of());
             if (structureMsg != null) {
                 return structureMsg;
@@ -752,6 +805,10 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
                             || c.getAuditStatus() != EnumAuditStatus.APPROVED.getCode())
                     .collect(Collectors.toList());
             for (OOrder child : pendingChildren) {
+                String subjectMsg = checkReleaseSubject(child.getShipperId(), child.getShipLogisticsId());
+                if (subjectMsg != null) {
+                    return "子单[" + child.getOrderNum() + "]：" + subjectMsg;
+                }
                 String allocMsg = allocateUnit(child, shopAccountMap, username);
                 if (allocMsg != null) {
                     return "子单[" + child.getOrderNum() + "]：" + allocMsg;
@@ -769,6 +826,142 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
         }
         if (!markReleased(order, username, remark)) {
             log.info("======主订单放行跳过（并发已放行）======orderId={}", order.getId());
+        }
+        return null;
+    }
+
+    // ==================== 批量设置发货快递/发货仓（放行前置） ====================
+
+    @Override
+    public ResultVo<OrderReleaseResultVo> batchSetShipLogistics(OrderBatchShipLogisticsBo bo,
+                                                               List<Long> merchantIds, String username) {
+        if (bo.getIds() == null || bo.getIds().isEmpty()) {
+            return ResultVo.error("请先勾选订单");
+        }
+        if (bo.getShipLogisticsId() == null) {
+            return ResultVo.error("请选择发货快递");
+        }
+        ErpShipLogistics logistics = erpShipLogisticsMapper.selectById(bo.getShipLogisticsId());
+        if (logistics == null || logistics.getStatus() == null || logistics.getStatus() != 1) {
+            return ResultVo.error("发货快递不存在或已停用");
+        }
+        OrderReleaseResultVo result = new OrderReleaseResultVo();
+        List<OrderReleaseResultVo.Item> items = new ArrayList<>();
+        int success = 0;
+        int fail = 0;
+        for (Long id : new LinkedHashSet<>(bo.getIds())) {
+            OrderReleaseResultVo.Item item = new OrderReleaseResultVo.Item();
+            item.setId(id);
+            String msg = batchSetOne(id, merchantIds, username,
+                    o -> new LambdaUpdateWrapper<OOrder>()
+                            .eq(OOrder::getId, o.getId())
+                            .in(OOrder::getAuditStatus, EnumAuditStatus.PENDING.getCode(), EnumAuditStatus.EXCEPTION.getCode())
+                            .set(OOrder::getShipLogisticsId, logistics.getId()));
+            if (msg == null) {
+                item.setSuccess(true);
+                success++;
+            } else {
+                item.setSuccess(false);
+                item.setMsg(msg);
+                fail++;
+            }
+            items.add(item);
+        }
+        result.setSuccessCount(success);
+        result.setFailCount(fail);
+        result.setItems(items);
+        log.info("======批量设置发货快递======操作人={}，快递={}，选中={}单，成功={}单，失败={}单",
+                username, logistics.getName(), bo.getIds().size(), success, fail);
+        return ResultVo.success(result);
+    }
+
+    @Override
+    public ResultVo<OrderReleaseResultVo> batchSetShipper(OrderBatchShipperBo bo,
+                                                          List<Long> merchantIds, String username) {
+        if (bo.getIds() == null || bo.getIds().isEmpty()) {
+            return ResultVo.error("请先勾选订单");
+        }
+        if (bo.getShipperId() == null) {
+            return ResultVo.error("请选择发货仓");
+        }
+        ErpShipper shipper = erpShipperMapper.selectById(bo.getShipperId());
+        if (shipper == null || shipper.getStatus() == null || shipper.getStatus() != 1) {
+            return ResultVo.error("发货仓不存在或已停用");
+        }
+        if (shipper.getMerchantId() != null && shipper.getMerchantId() > 0
+                && merchantIds != null && !merchantIds.contains(shipper.getMerchantId())) {
+            return ResultVo.error("发货仓不属于该商户");
+        }
+        OrderReleaseResultVo result = new OrderReleaseResultVo();
+        List<OrderReleaseResultVo.Item> items = new ArrayList<>();
+        int success = 0;
+        int fail = 0;
+        for (Long id : new LinkedHashSet<>(bo.getIds())) {
+            OrderReleaseResultVo.Item item = new OrderReleaseResultVo.Item();
+            item.setId(id);
+            String msg = batchSetOne(id, merchantIds, username,
+                    o -> new LambdaUpdateWrapper<OOrder>()
+                            .eq(OOrder::getId, o.getId())
+                            .in(OOrder::getAuditStatus, EnumAuditStatus.PENDING.getCode(), EnumAuditStatus.EXCEPTION.getCode())
+                            .set(OOrder::getShipperId, shipper.getId())
+                            .set(OOrder::getShipperType, shipper.getType())
+                            .set(OOrder::getShipperName, shipper.getName()));
+            if (msg == null) {
+                item.setSuccess(true);
+                success++;
+            } else {
+                item.setSuccess(false);
+                item.setMsg(msg);
+                fail++;
+            }
+            items.add(item);
+        }
+        result.setSuccessCount(success);
+        result.setFailCount(fail);
+        result.setItems(items);
+        log.info("======批量设置发货仓======操作人={}，发货仓={}，选中={}单，成功={}单，失败={}单",
+                username, shipper.getName(), bo.getIds().size(), success, fail);
+        return ResultVo.success(result);
+    }
+
+    /**
+     * 逐单设置：主单同时写入未放行子单，保证放行校验能通过。
+     */
+    private String batchSetOne(Long id, List<Long> merchantIds, String username,
+                               java.util.function.Function<OOrder, LambdaUpdateWrapper<OOrder>> updater) {
+        OOrder order = orderMapper.selectById(id);
+        if (order == null) return "订单不存在";
+        if (!hasScope(merchantIds, order.getMerchantId())) return "无该订单操作权限";
+        if (order.getOrderStatus() != null
+                && (order.getOrderStatus() == EnumOOrderStatus.CANCEL.getIndex()
+                || order.getOrderStatus() == EnumOOrderStatus.DELETED.getIndex())) {
+            return "订单已取消/作废";
+        }
+        Integer role = order.getOrderRole() == null ? EnumOrderRole.MASTER.getCode() : order.getOrderRole();
+        List<OOrder> targets = new ArrayList<>();
+        targets.add(order);
+        if (role != EnumOrderRole.CHILD.getCode()) {
+            List<OOrder> children = listValidChildOrders(id).stream()
+                    .filter(c -> c.getAuditStatus() == null
+                            || c.getAuditStatus() == EnumAuditStatus.PENDING.getCode()
+                            || c.getAuditStatus() == EnumAuditStatus.EXCEPTION.getCode())
+                    .collect(Collectors.toList());
+            targets.addAll(children);
+            if (children.isEmpty()
+                    && order.getAuditStatus() != null
+                    && order.getAuditStatus() != EnumAuditStatus.PENDING.getCode()
+                    && order.getAuditStatus() != EnumAuditStatus.EXCEPTION.getCode()) {
+                return "当前审核状态不允许设置";
+            }
+        } else if (order.getAuditStatus() == null
+                || (order.getAuditStatus() != EnumAuditStatus.PENDING.getCode()
+                && order.getAuditStatus() != EnumAuditStatus.EXCEPTION.getCode())) {
+            return "当前审核状态不允许设置";
+        }
+        for (OOrder target : targets) {
+            orderMapper.update(null, updater.apply(target)
+                    .set(OOrder::getUpdateBy, username)
+                    .set(OOrder::getUpdateTime, new Date()));
         }
         return null;
     }
@@ -1225,6 +1418,10 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
         vo.setShipStatus(o.getShipStatus());
         vo.setWaybillStatus(o.getWaybillStatus());
         vo.setWaybillAccountId(o.getWaybillAccountId());
+        vo.setShipperId(o.getShipperId());
+        vo.setShipperType(o.getShipperType());
+        vo.setShipperName(o.getShipperName());
+        vo.setShipLogisticsId(o.getShipLogisticsId());
         vo.setWaybillCode(o.getWaybillCode());
         vo.setWaybillCompany(o.getWaybillCompany());
         vo.setGoodsAmount(toBigDecimal(o.getGoodsAmount()));
