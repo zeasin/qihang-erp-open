@@ -38,7 +38,6 @@ build/
 .DS_Store
 .qoder
 
-# 旧版前端（仅本地保留，不提交远程）
 vue2/
 
 # AI Agent 配置（本地开发使用，无需提交）
