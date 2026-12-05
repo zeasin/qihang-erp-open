@@ -3206,6 +3206,38 @@ CREATE TABLE `erp_ship_logistics_account`  (
 -- Records of erp_ship_logistics
 
 -- ----------------------------
+-- Table structure for erp_shipper
+-- ----------------------------
+DROP TABLE IF EXISTS `erp_shipper`;
+CREATE TABLE `erp_shipper`  (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `merchant_id` bigint NOT NULL DEFAULT 0 COMMENT '商户隔离（0=总部）',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发货仓名称',
+  `type` int NOT NULL COMMENT '发货仓类型（EnumShipType）：0本地仓 100京东云仓 110吉客云云仓 200系统云仓 300供应商',
+  `subject_id` bigint NOT NULL DEFAULT 0 COMMENT '真实主体ID：本地仓/云仓仓库ID、供应商ID',
+  `contact` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '联系人',
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '联系电话',
+  `province` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '省',
+  `city` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '市',
+  `district` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '区/县',
+  `address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '详细地址',
+  `status` tinyint NOT NULL DEFAULT 1 COMMENT '0停用 1启用',
+  `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+  `create_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_merchant_name`(`merchant_id` ASC, `name` ASC) USING BTREE,
+  UNIQUE INDEX `uk_type_subject`(`type` ASC, `subject_id` ASC) USING BTREE,
+  INDEX `idx_merchant_status`(`merchant_id` ASC, `status` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '发货仓（纯发货地址档案）' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of erp_shipper
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for erp_shipment
 -- ----------------------------
 DROP TABLE IF EXISTS `erp_shipment`;
@@ -6768,6 +6800,11 @@ INSERT INTO `sys_menu` VALUES (2123, '采购订单详情', 7, 3, 'purchase_order
 INSERT INTO `sys_menu` VALUES (2124, '生成采购入库单', 7, 3, 'purchase_stock_in', 'purchase/ship/create_stock_in_entry', NULL, 1, 0, 'C', '1', '0', '', 'cascader', 'admin', '2024-12-08 16:55:12', 'admin', '2026-04-15 15:30:06', '');
 INSERT INTO `sys_menu` VALUES (2154, '采购承运商', 7, 92, 'shipper', 'purchase/shipper', NULL, 1, 0, 'C', '0', '0', '', 'list', 'admin', '2025-08-12 19:21:40', 'admin', '2026-02-05 16:01:20', '');
 INSERT INTO `sys_menu` VALUES (2173, '发货快递设置', 8, 99, 'ship_logistics', 'shipping/logistics/index', NULL, 1, 0, 'C', '0', '0', NULL, 'logistics', 'admin', '2026-05-04 09:07:37', '', NULL, '');
+-- 发货仓（发货管理 parent_id=8）
+INSERT INTO `sys_menu` VALUES (2187, '发货仓', 8, 80, 'shipper', 'shipping/shipper/index', NULL, 1, 0, 'C', '0', '0', 'shipper:list', 'waitShip', 'admin', NOW(), '', NULL, '发货仓地址档案');
+INSERT INTO `sys_menu` VALUES (2188, '发货仓新增', 2187, 1, '#', '', NULL, 1, 0, 'F', '0', '0', 'shipper:add', '#', 'admin', NOW(), '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2189, '发货仓编辑', 2187, 2, '#', '', NULL, 1, 0, 'F', '0', '0', 'shipper:edit', '#', 'admin', NOW(), '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2190, '发货仓删除', 2187, 3, '#', '', NULL, 1, 0, 'F', '0', '0', 'shipper:remove', '#', 'admin', NOW(), '', NULL, '');
 -- 一级目录：AI 智能（parent_id=0, order_num=70）
 INSERT INTO `sys_menu` VALUES (2177, 'AI 智能', 0, 70, '/ai', 'Layout', '', 1, 0, 'M', '0', '0', '', 'ai', 'admin', NOW(), '', NULL, 'AI智能菜单');
 

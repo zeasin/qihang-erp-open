@@ -100,6 +100,7 @@ const viewsMap: Record<string, () => Promise<any>> = {
   // shipping
   'shipping/record/index': () => import('@/views/shipping/record/index.vue'),
   'shipping/logistics/index': () => import('@/views/shipping/logistics/index.vue'),
+  'shipping/shipper/index': () => import('@/views/shipping/shipper/index.vue'),
   'shipping/stocking/index': () => import('@/views/shipping/stocking/index.vue'),
   'shipping/stocking': () => import('@/views/shipping/stocking/index.vue'),
   'shipping/ewaybillAccount/index': () => import('@/views/shipping/ewaybillAccount/index.vue'),
