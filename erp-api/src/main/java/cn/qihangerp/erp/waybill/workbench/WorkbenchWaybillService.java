@@ -3,7 +3,7 @@ package cn.qihangerp.erp.waybill.workbench;
 import cn.qihangerp.common.ResultVo;
 import cn.qihangerp.erp.waybill.PlatformWaybillCapability;
 import cn.qihangerp.model.bo.waybill.WorkbenchWaybillBatchBo;
-import cn.qihangerp.model.bo.waybill.WorkbenchWaybillDistributeBo;
+import cn.qihangerp.model.bo.waybill.WorkbenchWaybillConfirmShipBo;
 import cn.qihangerp.model.bo.waybill.WorkbenchWaybillManualShipBo;
 import cn.qihangerp.model.entity.ShopWaybillAccount;
 import cn.qihangerp.model.vo.waybill.WaybillPrintDataVo;
@@ -49,9 +49,9 @@ public interface WorkbenchWaybillService {
     ResultVo<WorkbenchWaybillResultVo> manualShip(WorkbenchWaybillManualShipBo bo);
 
     /**
-     * 分配/改派：写订单面单账号 + 明细发货主体字段（§3.1/§3.2）
+     * 手动回填单号确认发货：三类主体统一在确认发货时创建/完成备货单，支持平台回传
      */
-    ResultVo<WorkbenchWaybillResultVo> distribute(WorkbenchWaybillDistributeBo bo);
+    ResultVo<WorkbenchWaybillResultVo> confirmShip(WorkbenchWaybillConfirmShipBo bo);
 
     /**
      * 可用面单账号集合（店铺维度，启用且有余额；按主体分组由前端处理）

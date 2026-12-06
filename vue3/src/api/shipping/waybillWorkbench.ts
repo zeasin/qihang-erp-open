@@ -8,8 +8,8 @@ export function pageWaybillOrders(query: Record<string, any>) {
   return request({ url: '/api/erp-api/orderWorkbench/order/page', method: 'get', params: { pool: 'released', ...query } })
 }
 
-/** 批量取号 */
-export function takeWaybill(data: { orderIds: number[]; accountId?: number }) {
+/** 批量取号（面单账号取订单审核放行时写入的 o_order.waybill_account_id） */
+export function takeWaybill(data: { orderIds: number[] }) {
   return request({ url: `${BASE}/take`, method: 'post', data })
 }
 
@@ -43,14 +43,16 @@ export function manualShipWaybill(data: {
   return request({ url: `${BASE}/manualShip`, method: 'post', data })
 }
 
-/** 分配/改派面单账号（主体+账号一步完成） */
-export function distributeWaybill(data: { orderIds: number[]; accountId: number }) {
-  return request({ url: `${BASE}/distribute`, method: 'post', data })
-}
-
-/** 可用面单账号集合 */
-export function getWaybillAccountOptions(query?: { shopId?: number; shipperType?: number; shipperId?: number }) {
-  return request({ url: `${BASE}/accountOptions`, method: 'get', params: query })
+/** 手动回填单号确认发货（本地/供应商/云仓三类主体统一入口，确认时才写备货单） */
+export function confirmShipWaybill(data: {
+  orderIds: number[]
+  logisticsCode: string
+  logisticsName?: string
+  waybillCode: string
+  shipTime?: string
+  platformSync?: boolean
+}) {
+  return request({ url: `${BASE}/confirmShip`, method: 'post', data })
 }
 
 /** 平台面单动作能力 */

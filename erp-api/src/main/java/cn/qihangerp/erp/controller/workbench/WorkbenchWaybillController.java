@@ -4,7 +4,7 @@ import cn.qihangerp.common.AjaxResult;
 import cn.qihangerp.common.ResultVo;
 import cn.qihangerp.erp.waybill.workbench.WorkbenchWaybillService;
 import cn.qihangerp.model.bo.waybill.WorkbenchWaybillBatchBo;
-import cn.qihangerp.model.bo.waybill.WorkbenchWaybillDistributeBo;
+import cn.qihangerp.model.bo.waybill.WorkbenchWaybillConfirmShipBo;
 import cn.qihangerp.model.bo.waybill.WorkbenchWaybillManualShipBo;
 import cn.qihangerp.security.common.BaseController;
 import lombok.AllArgsConstructor;
@@ -82,11 +82,11 @@ public class WorkbenchWaybillController extends BaseController {
     }
 
     /**
-     * 分配/改派（主体 + 账号一步完成）
+     * 手动回填单号确认发货：本地/供应商/云仓统一在确认发货时创建/完成备货单
      */
-    @PostMapping("/distribute")
-    public AjaxResult distribute(@RequestBody WorkbenchWaybillDistributeBo bo) {
-        return toAjax(workbenchWaybillService.distribute(bo));
+    @PostMapping("/confirmShip")
+    public AjaxResult confirmShip(@RequestBody WorkbenchWaybillConfirmShipBo bo) {
+        return toAjax(workbenchWaybillService.confirmShip(bo));
     }
 
     /**

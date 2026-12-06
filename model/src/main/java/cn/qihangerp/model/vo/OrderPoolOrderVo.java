@@ -84,6 +84,16 @@ public class OrderPoolOrderVo {
     private String shipLogisticsName;
     /** 是否已分配面单账号 */
     private Boolean allocated;
+    /** 履约单ID（o_order_stocking.id，进行中的最新一条） */
+    private Long stockingId;
+    /** 履约单发货状态：0待发货 1部分发货 2全部发货 */
+    private Integer sendStatus;
+    /** 履约发货方式：0手动发货 1电子面单 */
+    private Integer shipMode;
+    /** 履约推送状态：0推送失败 1推送成功（云仓/供应商） */
+    private Integer erpPushStatus;
+    /** 履约发货单号（外部系统） */
+    private String shippingOrderCode;
     /** 商品摘要 */
     private String goodsSummary;
     /** 款式编码（明细去重逗号拼接） */

@@ -374,7 +374,7 @@
         type="info"
         :closable="false"
         show-icon
-        title="放行前须先批量设置发货仓与发货快递；放行后订单进入「待发货」池，按手动发货流程处理。"
+        title="放行前须先批量设置发货仓与发货快递；放行时按发货主体自动匹配电子面单账号（匹配不到的订单在打单发货只能手动回填单号）。"
         class="mb12"
       />
       <div class="dialog-tip">已选 <b>{{ releaseRows.length }}</b> 单</div>

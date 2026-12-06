@@ -13,6 +13,4 @@ public class WorkbenchWaybillBatchBo implements Serializable {
 
     /** 发货单元ID列表（o_order.id） */
     private Long[] orderIds;
-    /** 取号动作可选指定面单账号；订单已分配账号时优先沿用订单上的 */
-    private Long accountId;
 }

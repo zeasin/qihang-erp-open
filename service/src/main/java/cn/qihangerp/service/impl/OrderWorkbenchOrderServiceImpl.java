@@ -448,6 +448,28 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
                 }
             });
         }
+        // 履约单（供应商/云仓）信息填充：按订单取最新一条履约单回显
+        Set<Long> stockingOrderIds = rows.stream().map(OrderPoolOrderVo::getId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        if (!stockingOrderIds.isEmpty()) {
+            Map<Long, OOrderStocking> stockingMap = new LinkedHashMap<>();
+            orderStockingMapper.selectList(new LambdaQueryWrapper<OOrderStocking>()
+                            .in(OOrderStocking::getOOrderId, stockingOrderIds)
+                            .orderByDesc(OOrderStocking::getId))
+                    .forEach(s -> stockingMap.putIfAbsent(s.getOOrderId(), s));
+            rows.forEach(r -> {
+                OOrderStocking s = r.getId() == null ? null : stockingMap.get(r.getId());
+                if (s == null) {
+                    return;
+                }
+                r.setStockingId(s.getId());
+                r.setSendStatus(s.getSendStatus());
+                r.setShipMode(s.getShipMode());
+                r.setErpPushStatus(s.getErpPushStatus());
+                r.setShippingOrderCode(StringUtils.hasText(s.getShippingOrderCode())
+                        ? s.getShippingOrderCode() : s.getShippingNumber());
+            });
+        }
         return rows;
     }
 
@@ -976,6 +998,10 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
             accountId = unit.getWaybillAccountId();
         }
         if (accountId == null) {
+            // 未显式指定时，按订单发货仓绑定主体自动匹配面单账号；匹配不到则走手动发货
+            accountId = autoMatchAccountId(unit);
+        }
+        if (accountId == null) {
             return null;
         }
         ShopWaybillAccount account = shopWaybillAccountMapper.selectById(accountId);
@@ -1050,6 +1076,46 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
         update.setUpdateBy(username);
         orderMapper.updateById(update);
         unit.setWaybillAccountId(accountId);
+    }
+
+    /**
+     * 自动匹配面单账号：按订单发货仓（erp_shipper.type + subject_id）找同店铺、同主体、启用且有余额的账号。
+     * 本地主体匹配 shipper_type=0/空 的账号；供应商/云仓按主体精确匹配。匹配不到返回 null（走手动发货）。
+     */
+    private Long autoMatchAccountId(OOrder unit) {
+        int shipType = EnumShipType.LOCAL.getIndex();
+        Long subjectId = 0L;
+        if (unit.getShipperId() != null) {
+            ErpShipper shipper = erpShipperMapper.selectById(unit.getShipperId());
+            if (shipper != null && shipper.getType() != null) {
+                shipType = shipper.getType();
+            }
+            if (shipType != EnumShipType.LOCAL.getIndex() && shipper != null) {
+                subjectId = shipper.getSubjectId() == null ? 0L : shipper.getSubjectId();
+            }
+        } else if (unit.getShipperType() != null) {
+            shipType = unit.getShipperType();
+        }
+        LambdaQueryWrapper<ShopWaybillAccount> qw = new LambdaQueryWrapper<ShopWaybillAccount>()
+                .and(w -> w.eq(ShopWaybillAccount::getStatus, 1).or().isNull(ShopWaybillAccount::getStatus))
+                .eq(ShopWaybillAccount::getShopId, unit.getShopId())
+                .eq(ShopWaybillAccount::getShopType, unit.getShopType())
+                .orderByDesc(ShopWaybillAccount::getId);
+        if (shipType == EnumShipType.LOCAL.getIndex()) {
+            qw.and(w -> w.eq(ShopWaybillAccount::getShipperType, EnumShipType.LOCAL.getIndex())
+                    .or().isNull(ShopWaybillAccount::getShipperType));
+        } else {
+            qw.eq(ShopWaybillAccount::getShipperType, shipType)
+                    .eq(ShopWaybillAccount::getShipperId, subjectId);
+        }
+        List<ShopWaybillAccount> candidates = shopWaybillAccountMapper.selectList(qw);
+        for (ShopWaybillAccount candidate : candidates) {
+            if (candidate.getNum() != null && candidate.getNum() <= 0) {
+                continue;
+            }
+            return candidate.getId();
+        }
+        return null;
     }
 
     private boolean isSupportedShipperType(Integer shipperType) {

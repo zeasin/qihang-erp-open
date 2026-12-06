@@ -30,7 +30,7 @@
           <el-option label="已打印" :value="2" />
         </el-select>
       </el-form-item>
-      <el-form-item label="待分配">
+      <el-form-item label="无面单账号">
         <el-switch v-model="filters.allocatePending" @change="handleQuery" />
       </el-form-item>
       <el-form-item label="商品">
@@ -48,44 +48,13 @@
       </el-form-item>
     </el-form>
 
-    <!-- 电子面单账号筛选条：全部 / 发货主体分类 / 具体账号 三层 chip，互斥，再点取消 -->
-    <div class="account-group-bar">
-      <span class="bar-label">电子面单：</span>
-      <el-tag
-        size="small"
-        :effect="!filters.waybillAccountId && !filters.shipperCategory ? 'dark' : 'plain'"
-        @click="selectAllGroup"
-      >全部</el-tag>
-      <el-tag
-        v-for="c in categoryChips"
-        :key="c.value"
-        size="small"
-        :effect="filters.shipperCategory === c.value && !filters.waybillAccountId ? 'dark' : 'plain'"
-        @click="selectCategory(c.value)"
-      >{{ c.label }}</el-tag>
-      <template v-if="accountGroups.length">
-        <el-divider direction="vertical" />
-        <span v-for="g in accountGroups" :key="g.key" class="account-group">
-          <span class="group-name">{{ g.name }}：</span>
-          <el-tag
-            v-for="a in g.accounts"
-            :key="a.id"
-            size="small"
-            :effect="filters.waybillAccountId === a.id ? 'dark' : 'plain'"
-            @click="selectAccount(a)"
-          >{{ a.refLogisticsName || a.providerCode }} · {{ a.name }}</el-tag>
-        </span>
-      </template>
-      <el-tag v-if="filters.allocatePending" type="warning" size="small" closable @close="clearAllocatePending">仅看未分配面单</el-tag>
-    </div>
-
     <!-- 批量工具条 -->
     <div class="toolbar">
-      <el-button v-hasPermi="['orderWorkbench:waybill:distribute']" size="small" type="primary" :disabled="!selection.length" @click="openDistribute(null)">分配/改派</el-button>
       <el-button v-hasPermi="['orderWorkbench:waybill:take']" size="small" type="success" :disabled="!selection.length" @click="handleTake(null)">取号</el-button>
       <el-button v-hasPermi="['orderWorkbench:waybill:print']" size="small" :disabled="!selection.length" @click="handlePrint(null)">打印</el-button>
       <el-button v-hasPermi="['orderWorkbench:waybill:ship']" size="small" type="primary" :disabled="!selection.length" @click="handleShip(null)">发货</el-button>
       <el-button v-hasPermi="['orderWorkbench:waybill:cancel']" size="small" :disabled="!selection.length" @click="handleCancel(null)">取消取号</el-button>
+      <el-button v-hasPermi="['orderWorkbench:waybill:manualShip']" size="small" type="warning" :disabled="!selection.length" @click="openConfirmShip(null)">回填单号</el-button>
       <el-button v-hasPermi="['orderWorkbench:waybill:manualShip']" size="small" type="warning" :disabled="selection.length !== 1" @click="handleManualShipSelected">手动发货</el-button>
       <span class="selection-tip">已选 {{ selection.length }} 单</span>
     </div>
@@ -160,7 +129,16 @@
           <template v-if="scope.row.allocated">
             <div>{{ scope.row.waybillAccountName || ('账号#' + scope.row.waybillAccountId) }}</div>
           </template>
-          <el-tag v-else size="small" type="danger">未分配</el-tag>
+          <el-tag v-else size="small" type="danger">无账号（手动发货）</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="履约方/状态" width="170">
+        <template #default="scope">
+          <div class="shipper-line">{{ shipperDisplay(scope.row) }}</div>
+          <el-tag v-if="scope.row.stockingId || !isLocalRow(scope.row)" size="small" :type="sendStatusTagType(scope.row)">
+            {{ sendStatusName(scope.row) }}
+          </el-tag>
+          <span v-else class="sub-line">—</span>
         </template>
       </el-table-column>
       <el-table-column label="实付" width="110" prop="payment" sortable="custom">
@@ -176,19 +154,12 @@
       </el-table-column>
       <el-table-column label="操作" width="290" fixed="right">
         <template #default="scope">
-          <el-button
-            v-if="canDistribute(scope.row)"
-            v-hasPermi="['orderWorkbench:waybill:distribute']"
-            link
-            type="primary"
-            size="small"
-            @click="openDistribute(scope.row)"
-          >分配</el-button>
           <el-button v-if="canTake(scope.row)" v-hasPermi="['orderWorkbench:waybill:take']" link type="success" size="small" @click="handleTake(scope.row)">取号</el-button>
           <el-button v-if="canPrint(scope.row)" v-hasPermi="['orderWorkbench:waybill:print']" link type="primary" size="small" @click="handlePrint(scope.row)">打印</el-button>
           <el-button v-if="canReprint(scope.row)" v-hasPermi="['orderWorkbench:waybill:print']" link size="small" @click="handleReprint(scope.row)">补打</el-button>
           <el-button v-if="canShip(scope.row)" v-hasPermi="['orderWorkbench:waybill:ship']" link type="primary" size="small" @click="handleShip(scope.row)">发货</el-button>
           <el-button v-if="canCancel(scope.row)" v-hasPermi="['orderWorkbench:waybill:cancel']" link size="small" @click="handleCancel(scope.row)">取消取号</el-button>
+          <el-button v-if="canConfirmShip(scope.row)" v-hasPermi="['orderWorkbench:waybill:manualShip']" link type="warning" size="small" @click="openConfirmShip(scope.row)">回填单号</el-button>
           <el-button v-if="canManualShip(scope.row)" v-hasPermi="['orderWorkbench:waybill:manualShip']" link type="warning" size="small" @click="openManualShip(scope.row)">手动发货</el-button>
         </template>
       </el-table-column>
@@ -202,24 +173,33 @@
       @pagination="getList"
     />
 
-    <!-- 分配 / 改派面单账号弹窗 -->
-    <el-dialog v-model="distributeVisible" title="分配 / 改派面单账号" width="720px" append-to-body>
-      <div class="dialog-tip">
-        已选 <b>{{ distributeOrders.length }}</b> 单；店铺：{{ distributeShopName }}。选中账号即确定发货主体 + 快递 + 网点。
-      </div>
-      <el-empty v-if="!distributeGroups.length" description="该店铺暂无可用面单账号（无绑定账号的主体只能走手动发货）" />
-      <div v-for="g in distributeGroups" :key="g.key" class="account-option-group">
-        <div class="group-title">{{ g.name }}</div>
-        <el-radio-group v-model="selectedAccountId">
-          <el-radio v-for="a in g.accounts" :key="a.id" :value="a.id" border class="account-radio">
-            {{ a.refLogisticsName || a.providerCode }} · {{ a.name }}
-            <span class="sub-line">余额 {{ a.num == null ? '-' : a.num }}</span>
-          </el-radio>
-        </el-radio-group>
-      </div>
+    <!-- 回填单号：本地/供应商/云仓统一确认发货入口 -->
+    <el-dialog v-model="confirmShipVisible" title="回填单号并发货" width="560px" append-to-body>
+      <el-alert
+        type="info"
+        :closable="false"
+        show-icon
+        title="供应商 / 云仓完成发货后，在此回填快递公司与运单号确认发货；确认后才写入备货单，平台支持时会同步回传。"
+        class="mb12"
+      />
+      <div class="dialog-tip">本次操作 <b>{{ confirmShips.length }}</b> 个订单</div>
+      <el-form ref="confirmShipFormRef" :model="confirmShipForm" :rules="confirmShipRules" label-width="96px" size="small">
+        <el-form-item label="快递公司" prop="logisticsCode">
+          <el-select v-model="confirmShipForm.logisticsCode" filterable placeholder="请选择快递公司" style="width: 100%">
+            <el-option v-for="c in logisticsOptions" :key="c.logisticsCode" :label="c.logisticsName" :value="c.logisticsCode" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="快递单号" prop="waybillCode">
+          <el-input v-model="confirmShipForm.waybillCode" placeholder="请输入快递运单号" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="回传平台">
+          <el-switch v-model="confirmShipForm.platformSync" />
+          <span class="sub-line" style="margin-left: 8px">关闭时仅本地落库（平台不支持回传时请在平台后台发货）</span>
+        </el-form-item>
+      </el-form>
       <template #footer>
-        <el-button @click="distributeVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" :disabled="!selectedAccountId" @click="submitDistribute">确定分配</el-button>
+        <el-button @click="confirmShipVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitting" @click="submitConfirmShip">确认发货</el-button>
       </template>
     </el-dialog>
 
@@ -304,8 +284,7 @@ import {
   printWaybill,
   shipWaybill,
   manualShipWaybill,
-  distributeWaybill,
-  getWaybillAccountOptions,
+  confirmShipWaybill,
   getWaybillCapabilities
 } from '@/api/shipping/waybillWorkbench'
 import { listShop } from '@/api/shop/shop'
@@ -338,8 +317,6 @@ function defaultFilters() {
     goodsKeyword: '',
     receiverName: '',
     receiverMobile: '',
-    waybillAccountId: null as number | null,
-    shipperCategory: null as string | null,
     sortField: '',
     sortOrder: ''
   }
@@ -440,97 +417,57 @@ function capability(row: any) {
   return capabilities[Number(row?.shopType)] || {}
 }
 
-// ==================== 面单账号筛选条 ====================
-
-// 按行内出现的 shopId 懒加载账号并缓存
-const accountCache = reactive<Record<number, any[]>>({})
-const accountPool = ref<any[]>([])
-
-const categoryChips = [
-  { label: '店铺自用', value: 'self' },
-  { label: '供应商', value: 'supplier' },
-  { label: '云仓', value: 'cloud' }
-]
+// ==================== 主体展示 ====================
 
 function shipperTypeLabel(type: any) {
   const value = type == null ? 0 : Number(type)
   if (value === 0) return '店铺自用'
   if (value === 300) return '供应商'
-  if (value === 100 || value === 110 || value === 200) return '云仓'
+  if (value === 200) return '云仓'
   return '其他'
 }
 
-/** 按 shipperType#shipperId 分组，0#（店铺自用）置顶 */
-function groupAccounts(list: any[]) {
-  const map: Record<string, any> = {}
-  list.forEach((a: any) => {
-    const type = a.shipperType == null ? 0 : Number(a.shipperType)
-    const shipperId = Number(a.shipperId || 0)
-    const key = `${type}#${shipperId}`
-    if (!map[key]) {
-      const label = shipperTypeLabel(type)
-      map[key] = { key, name: shipperId ? `${label}#${shipperId}` : label, type, accounts: [] }
-    }
-    map[key].accounts.push(a)
-  })
-  return Object.keys(map).map((k) => map[k]).sort((a: any, b: any) => {
-    if (a.key.indexOf('0#') === 0) return -1
-    if (b.key.indexOf('0#') === 0) return 1
-    return String(a.name).localeCompare(String(b.name))
-  })
+/** 履约方展示：发货仓名称 + 主体类型 */
+function shipperDisplay(row: any) {
+  const type = row?.shipperType == null ? 0 : Number(row.shipperType)
+  const label = row?.shipperName || shipperTypeLabel(type)
+  return type === 0 ? '店铺自用' : `${label}（${shipperTypeLabel(type)}）`
 }
 
-/** 行内出现过的店铺懒加载面单账号，chip 条展示当前页可筛选账号 */
-function loadRowAccounts() {
-  const pairs: { shopId: number; shopType: number }[] = []
-  const seen = new Set<number>()
-  rows.value.forEach((r: any) => {
-    const shopId = Number(r.shopId)
-    if (!shopId || seen.has(shopId)) return
-    seen.add(shopId)
-    pairs.push({ shopId, shopType: Number(r.shopType) })
-  })
-  const tasks = pairs
-    .filter((p) => !accountCache[p.shopId])
-    .map((p) => getWaybillAccountOptions({ shopId: p.shopId }).then((res: any) => {
-      accountCache[p.shopId] = res.data || []
-    }).catch(() => {
-      accountCache[p.shopId] = []
-    }))
-  Promise.allSettled(tasks).then(() => {
-    const pool: any[] = []
-    seen.forEach((shopId) => {
-      (accountCache[shopId] || []).forEach((a: any) => {
-        if (!pool.some((x: any) => x.id === a.id)) pool.push(a)
-      })
-    })
-    accountPool.value = pool
-  })
+/** 履约状态：0待发货 1部分发货 2全部发货；未落备货单时按已选主体展示待发货 */
+function sendStatusName(row: any) {
+  if (!row?.stockingId) {
+    if (isLocalRow(row)) return '—'
+    return Number(row.allocated) ? '待发货·面单' : '待发货·手动'
+  }
+  const value = row.sendStatus == null ? 0 : Number(row.sendStatus)
+  const mode = Number(row.shipMode) === 1 ? '·面单' : '·手动'
+  const names: Record<number, string> = { 0: '待发货', 1: '待发货/部分', 2: '已发货' }
+  return (names[value] || '待发货') + mode
 }
 
-const accountGroups = computed(() => groupAccounts(accountPool.value))
-
-function selectAllGroup() {
-  filters.waybillAccountId = null
-  filters.shipperCategory = null
-  handleQuery()
+function sendStatusTagType(row: any) {
+  const value = row?.sendStatus == null ? 0 : Number(row.sendStatus)
+  if (value === 2) return 'success'
+  if (value === 1) return 'warning'
+  return 'info'
 }
 
-function selectCategory(value: string) {
-  filters.waybillAccountId = null
-  filters.shipperCategory = filters.shipperCategory === value ? null : value
-  handleQuery()
+function isLocalRow(row: any) {
+  return row?.shipperType == null || Number(row.shipperType) === 0
 }
 
-function selectAccount(account: any) {
-  filters.shipperCategory = null
-  filters.waybillAccountId = filters.waybillAccountId === account.id ? null : account.id
-  handleQuery()
+function isOrderShipped(row: any) {
+  const ws = row?.waybillStatus == null ? null : Number(row.waybillStatus)
+  const ss = row?.shipStatus == null ? null : Number(row.shipStatus)
+  return ws === 3 || ws === 10 || ss === 2
 }
 
-function clearAllocatePending() {
-  filters.allocatePending = false
-  handleQuery()
+/** 可回填单号：供应商/云仓已选定发货仓且未取号、未发货；确认发货时才写备货单 */
+function canConfirmShip(row: any) {
+  if (isLocalRow(row) || isOrderShipped(row)) return false
+  const ws = row?.waybillStatus == null ? 0 : Number(row.waybillStatus)
+  return ws === 0
 }
 
 // ==================== 列表查询 ====================
@@ -547,8 +484,6 @@ function buildQuery() {
   if (filters.goodsKeyword) p.goodsKeyword = filters.goodsKeyword
   if (filters.receiverName) p.receiverName = filters.receiverName
   if (filters.receiverMobile) p.receiverMobile = filters.receiverMobile
-  if (filters.waybillAccountId) p.waybillAccountId = filters.waybillAccountId
-  if (filters.shipperCategory) p.shipperCategory = filters.shipperCategory
   if (filters.allocatePending) p.allocatePending = true
   if (filters.sortField && filters.sortOrder) {
     p.sortField = filters.sortField
@@ -564,7 +499,6 @@ function getList() {
     total.value = res.total || 0
     selection.value = []
     loadCapabilities()
-    loadRowAccounts()
   }).finally(() => {
     loading.value = false
   })
@@ -597,10 +531,6 @@ function isNoWaybill(row: any) {
   return row.waybillStatus == null || Number(row.waybillStatus) === 0
 }
 
-function canDistribute(row: any) {
-  return isNoWaybill(row)
-}
-
 function canTake(row: any) {
   return !!capability(row).take && row.allocated && isNoWaybill(row)
 }
@@ -622,7 +552,8 @@ function canShip(row: any) {
 }
 
 function canManualShip(row: any) {
-  return isNoWaybill(row)
+  // 供应商/云仓走「回填单号」（confirmShip）通道，手动发货仅本地自用
+  return isNoWaybill(row) && isLocalRow(row)
 }
 
 // ==================== 通用目标单筛选与结果提示 ====================
@@ -663,7 +594,7 @@ function notifyResult(data: any, action: string) {
 // ==================== 取号 / 取消取号 / 发货 ====================
 
 function handleTake(row: any) {
-  const orders = pickOrders(row, canTake, '所选订单均不满足取号条件（平台支持取号、已分配面单账号且未取号）')
+  const orders = pickOrders(row, canTake, '所选订单均不满足取号条件（平台支持取号、订单已匹配面单账号且未取号；无账号请回填单号发货）')
   if (!orders.length) return
   ElMessageBox.confirm(`将对 ${orders.length} 单发起取号，取号成功后回写快递单号，是否继续？`, '取号确认', { type: 'warning' })
     .then(() => {
@@ -847,69 +778,61 @@ function toPrintDocument(doc: any): PrintDocument {
   }
 }
 
-// ==================== 分配 / 改派 ====================
+// ==================== 回填单号（本地/供应商/云仓统一确认发货） ====================
 
-const distributeVisible = ref(false)
-const distributeOrders = ref<any[]>([])
-const distributeGroups = ref<any[]>([])
-const selectedAccountId = ref<number | null>(null)
-
-const distributeShopName = computed(() => {
-  if (!distributeOrders.value.length) return '-'
-  return shopName(distributeOrders.value[0].shopId)
+const confirmShipVisible = ref(false)
+const confirmShipFormRef = ref<FormInstance>()
+const confirmShips = ref<any[]>([])
+const confirmShipForm = reactive({ logisticsCode: '', waybillCode: '', platformSync: true })
+const confirmShipRules = reactive<FormRules>({
+  logisticsCode: [{ required: true, message: '请选择快递公司', trigger: 'change' }],
+  waybillCode: [{ required: true, message: '请输入快递单号', trigger: 'blur' }]
 })
 
-function openDistribute(row: any) {
-  const orders = row ? [row] : selection.value.slice()
-  if (!orders.length) {
+function openConfirmShip(row: any) {
+  const source = row ? [row] : selection.value.slice()
+  if (!source.length) {
     ElMessage.warning('请先勾选订单')
     return
   }
-  const shopKeys = [...new Set(orders.map((o: any) => `${o.shopId}#${o.shopType}`))]
-  if (shopKeys.length > 1) {
-    ElMessage.warning('一次分配只能选择同一店铺的订单，请分店铺操作')
+  const matched = source.filter(canConfirmShip)
+  if (!matched.length) {
+    ElMessage.warning('所选订单没有可回填的供应商/云仓订单（需先分配发货仓且未取号、未发货）')
     return
   }
-  distributeOrders.value = orders
-  selectedAccountId.value = null
-  const shopId = Number(orders[0].shopId)
-  const fetchAccounts = accountCache[shopId]
-    ? Promise.resolve(accountCache[shopId])
-    : getWaybillAccountOptions({ shopId }).then((res: any) => {
-        accountCache[shopId] = res.data || []
-        return accountCache[shopId]
-      }).catch(() => {
-        accountCache[shopId] = []
-        return []
-      })
-  fetchAccounts.then((list: any[]) => {
-    distributeGroups.value = groupAccounts(list)
-    const availableIds = distributeGroups.value.reduce((acc: number[], g: any) => acc.concat(g.accounts.map((a: any) => a.id)), [])
-    const accountIds = [...new Set(orders.map((o: any) => o.waybillAccountId).filter(Boolean))]
-    if (accountIds.length === 1 && availableIds.indexOf(accountIds[0]) >= 0) {
-      selectedAccountId.value = accountIds[0]
-    } else if (availableIds.length === 1) {
-      selectedAccountId.value = availableIds[0]
-    }
-    distributeVisible.value = true
+  if (matched.length < source.length) {
+    ElMessage.info(`已跳过 ${source.length - matched.length} 单非供应商/云仓或已取号、已发货订单`)
+  }
+  confirmShips.value = matched
+  confirmShipForm.logisticsCode = ''
+  confirmShipForm.waybillCode = ''
+  confirmShipForm.platformSync = true
+  ensureLogisticsOptions(matched[0].shopType).then(() => {
+    confirmShipVisible.value = true
+    confirmShipFormRef.value?.clearValidate()
+  }).catch(() => {
+    confirmShipVisible.value = true
   })
 }
 
-function submitDistribute() {
-  if (!selectedAccountId.value) {
-    ElMessage.warning('请选择面单账号')
-    return
-  }
-  submitting.value = true
-  distributeWaybill({
-    orderIds: distributeOrders.value.map((o: any) => o.id),
-    accountId: selectedAccountId.value
-  }).then((res: any) => {
-    notifyResult(res.data, '分配')
-    distributeVisible.value = false
-    getList()
-  }).finally(() => {
-    submitting.value = false
+function submitConfirmShip() {
+  confirmShipFormRef.value?.validate((valid: boolean) => {
+    if (!valid) return
+    const selected = logisticsOptions.value.find((c: any) => c.logisticsCode === confirmShipForm.logisticsCode)
+    submitting.value = true
+    confirmShipWaybill({
+      orderIds: confirmShips.value.map((o: any) => o.id),
+      logisticsCode: confirmShipForm.logisticsCode,
+      logisticsName: selected?.logisticsName,
+      waybillCode: confirmShipForm.waybillCode,
+      platformSync: confirmShipForm.platformSync
+    }).then((res: any) => {
+      notifyResult(res.data, '回填发货')
+      confirmShipVisible.value = false
+      getList()
+    }).finally(() => {
+      submitting.value = false
+    })
   })
 }
 
@@ -932,21 +855,26 @@ function handleManualShipSelected() {
   }
   const row = selection.value[0]
   if (!canManualShip(row)) {
-    ElMessage.warning('仅未取号订单可以手动发货')
+    ElMessage.warning('仅本地自用、未取号的订单可以手动发货；供应商/云仓请用「回填单号」')
     return
   }
   openManualShip(row)
+}
+
+function ensureLogisticsOptions(shopType: any): Promise<void> {
+  return getFavoriteList().then((res: any) => {
+    const favorites = res.rows || []
+    // 优先展示当前平台的收藏快递；平台没有收藏时回退到全部收藏，避免无法操作
+    const matched = favorites.filter((f: any) => String(f.shopType) === String(shopType))
+    logisticsOptions.value = matched.length ? matched : favorites
+  })
 }
 
 function openManualShip(row: any) {
   manualShipOrder.value = row
   manualShipForm.logisticsCode = ''
   manualShipForm.waybillCode = ''
-  getFavoriteList().then((res: any) => {
-    // 优先展示当前平台的收藏快递；平台没有收藏时回退到全部收藏，避免无法手动发货
-    const favorites = res.rows || []
-    const matched = favorites.filter((f: any) => String(f.shopType) === String(row.shopType))
-    logisticsOptions.value = matched.length ? matched : favorites
+  ensureLogisticsOptions(row.shopType).then(() => {
     if (!logisticsOptions.value.length) {
       ElMessage.warning('还没有收藏的常用快递，请先在「发货 → 发货快递设置」中添加')
       return
@@ -997,39 +925,6 @@ onUnmounted(() => {
   padding-top: 4px;
 }
 
-.account-group-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
-  background: #f7f8fa;
-  border-radius: 4px;
-}
-
-.account-group-bar .bar-label {
-  color: #606266;
-  font-size: 13px;
-}
-
-.account-group-bar :deep(.el-tag) {
-  cursor: pointer;
-}
-
-.account-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-right: 12px;
-}
-
-.account-group .group-name {
-  color: #909399;
-  font-size: 12px;
-}
-
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1058,6 +953,10 @@ onUnmounted(() => {
   margin-top: 2px;
   color: #909399;
   font-size: 12px;
+}
+
+.shipper-line {
+  font-size: 13px;
 }
 
 .danger {
@@ -1111,20 +1010,6 @@ onUnmounted(() => {
   margin-bottom: 12px;
   color: #606266;
   font-size: 13px;
-}
-
-.account-option-group {
-  margin-bottom: 14px;
-}
-
-.account-option-group .group-title {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.account-radio {
-  margin-bottom: 8px;
 }
 
 .mb12 {
