@@ -296,7 +296,7 @@ public class OOrderShipWaybillServiceImpl extends ServiceImpl<OOrderShipWaybillM
 
             stocking.setShopId(oOrder.getShopId());
             stocking.setShopType(oOrder.getShopType());
-            stocking.setType(0);//类型：0本地仓库备货  10供应商发货 20商户发货 100京东云仓发货
+            stocking.setType(0);//类型：0本地仓库备货 200云仓发货 300供应商发货
             stocking.setShipperId(0L);//0自己发货
             stocking.setShipMode(1);//发货方式：0手动发货  1电子面单发货
             stocking.setOOrderId(Long.parseLong(oOrder.getId()));
@@ -474,7 +474,7 @@ public class OOrderShipWaybillServiceImpl extends ServiceImpl<OOrderShipWaybillM
 
         stocking.setShopId(oOrder.getShopId());
         stocking.setShopType(oOrder.getShopType());
-        stocking.setType(0);//类型：0本地仓库备货  10供应商发货 20商户发货 100京东云仓发货
+        stocking.setType(0);//类型：0本地仓库备货 200云仓发货 300供应商发货
         stocking.setShipperId(0L);//0自己发货
         stocking.setShipMode(0);//发货方式：0手动发货  1电子面单发货
         stocking.setOOrderId(Long.parseLong(oOrder.getId()));

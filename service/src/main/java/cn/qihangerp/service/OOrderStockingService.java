@@ -96,16 +96,6 @@ public interface OOrderStockingService extends IService<OOrderStocking> {
 //    ResultVo warehouseGenerateStockOutByShipOrder(Long stockingId);
 
     /**
-     * 更新京东云仓发货订单信息(自动任务)
-     * @param deliveryOrderId
-     * @param logisticsCode
-     * @param logisticsName
-     * @param waybillCode
-     * @return
-     */
-    ResultVo<Long> updateJdlDeliveryOrderInfo(String deliveryOrderId,String logisticsCode,String logisticsName,String waybillCode);
-
-    /**
      * 供应商发货确认
      * @param bo
      * @param operator

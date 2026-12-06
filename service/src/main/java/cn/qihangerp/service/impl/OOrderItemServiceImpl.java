@@ -320,7 +320,7 @@ public class OOrderItemServiceImpl extends ServiceImpl<OOrderItemMapper, OOrderI
         String shipperNo = "";
         String shipperType = "";
         String shipperName = "";
-        if(shipType==EnumShipType.LOCAL.getIndex()||shipType==EnumShipType.JD_CLOUD_WAREHOUSE.getIndex()||shipType==EnumShipType.CLOUD_WAREHOUSE.getIndex()){
+        if(shipType==EnumShipType.LOCAL.getIndex()||shipType==EnumShipType.CLOUD_WAREHOUSE.getIndex()){
             // 仓库发货
             ErpWarehouse erpWarehouse = erpWarehouseMapper.selectById(shipperId);
             if(erpWarehouse==null){

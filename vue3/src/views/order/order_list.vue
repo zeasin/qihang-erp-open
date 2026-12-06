@@ -297,7 +297,6 @@
               <template #default="scope">
                 <el-tag v-if="scope.row.type === 0">本地发货</el-tag>
                 <el-tag v-else-if="scope.row.type === 200">云仓发货</el-tag>
-                <el-tag v-else-if="scope.row.type === 100">京东云仓发货</el-tag>
                 <el-tag v-else-if="scope.row.type === 300">供应商发货</el-tag>
               </template>
             </el-table-column>

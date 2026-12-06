@@ -96,7 +96,6 @@ public class ORefundAfterSaleServiceImpl extends ServiceImpl<ORefundAfterSaleMap
             return ResultVo.success();
         }else if(oRefundAfterSale.getSendShipType().intValue() == EnumShipType.LOCAL.getIndex()
             || oRefundAfterSale.getSendShipType().intValue() == EnumShipType.CLOUD_WAREHOUSE.getIndex()
-            ||oRefundAfterSale.getSendShipType().intValue() == EnumShipType.JD_CLOUD_WAREHOUSE.getIndex()
         ) {
             if(oRefundAfterSale.getSendShipType().intValue() == EnumShipType.LOCAL.getIndex()) {
                 log.info("==========本地仓发货退货========");
@@ -283,7 +282,6 @@ public class ORefundAfterSaleServiceImpl extends ServiceImpl<ORefundAfterSaleMap
 //            return ResultVo.success();
         } else if (oRefundAfterSale.getSendShipType().intValue() == EnumShipType.LOCAL.getIndex()
                 || oRefundAfterSale.getSendShipType().intValue() == EnumShipType.CLOUD_WAREHOUSE.getIndex()
-                || oRefundAfterSale.getSendShipType().intValue() == EnumShipType.JD_CLOUD_WAREHOUSE.getIndex()
         ) {
             ErpWarehouse warehouse = erpWarehouseService.getById(oRefundAfterSale.getSendWarehouseId());
             if (warehouse == null) {
@@ -470,7 +468,6 @@ public class ORefundAfterSaleServiceImpl extends ServiceImpl<ORefundAfterSaleMap
             return ResultVo.success();
         }else if (oRefundAfterSale.getSendShipType().intValue() == EnumShipType.LOCAL.getIndex()
                 || oRefundAfterSale.getSendShipType().intValue() == EnumShipType.CLOUD_WAREHOUSE.getIndex()
-                || oRefundAfterSale.getSendShipType().intValue() == EnumShipType.JD_CLOUD_WAREHOUSE.getIndex()
         ) {
             ErpWarehouse warehouse = erpWarehouseService.getById(oRefundAfterSale.getSendWarehouseId());
             if (warehouse == null) {

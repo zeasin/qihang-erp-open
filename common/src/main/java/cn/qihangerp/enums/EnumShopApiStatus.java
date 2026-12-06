@@ -11,7 +11,6 @@ public enum EnumShopApiStatus {
     OPEN("平台接口", 1),
     SHOP("店铺接口", 2),
     DIANSAN("点三接口拉取", 11),
-    JKY("吉客云接口", 21),
     CLOSED("禁用", 0)
     ;
     private String name;

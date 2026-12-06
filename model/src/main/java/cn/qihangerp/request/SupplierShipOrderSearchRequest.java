@@ -22,7 +22,7 @@ public class SupplierShipOrderSearchRequest {
     private Integer shopType;
     private Long merchantId;
     /**
-     * 类型：0本地仓库备货  300供应商发货 100京东云仓发货 110吉客云云仓发货 200系统云仓发货
+     * 类型：0本地仓库备货 300供应商发货 200云仓发货
      * EnumShipType
      */
     private Integer type;

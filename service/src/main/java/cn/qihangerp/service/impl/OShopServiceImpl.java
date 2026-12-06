@@ -3,7 +3,6 @@ package cn.qihangerp.service.impl;
 import cn.qihangerp.common.PageQuery;
 import cn.qihangerp.common.PageResult;
 import cn.qihangerp.common.ResultVo;
-import cn.qihangerp.enums.EnumShopApiStatus;
 import cn.qihangerp.enums.EnumShopType;
 import cn.qihangerp.mapper.OShopMapper;
 import cn.qihangerp.model.entity.ErpMerchant;
@@ -286,14 +285,6 @@ public class OShopServiceImpl extends ServiceImpl<OShopMapper, OShop>
         }
     }
 
-    @Override
-    public List<OShop> queryJkyApiShopList() {
-        LambdaQueryWrapper<OShop> queryWrapper = new LambdaQueryWrapper<OShop>()
-                .eq( OShop::getStatus, 1)
-                .eq( OShop::getApiStatus,  EnumShopApiStatus.JKY.getIndex());
-
-        return mapper.selectList(queryWrapper);
-    }
 //    @Override
 //    public List<SysPlatform> selectShopPlatformList() {
 //        return platformMapper.selectList(new LambdaQueryWrapper<>());

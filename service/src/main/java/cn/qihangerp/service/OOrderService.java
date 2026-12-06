@@ -71,7 +71,7 @@ public interface OOrderService extends IService<OOrder> {
     ResultVo<Long> localManualShipmentOrder(ErpOrderShipBo shipBo, String createBy);
 
     /**
-     * 推送订单到云仓（京东云仓、系统云仓）
+     * 推送订单到云仓
      * @param
      * @param
      * @return

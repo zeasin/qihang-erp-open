@@ -15,7 +15,7 @@ public class OrderItemQuery implements Serializable {
      */
     private Long shopId;
     private Integer shopType;
-    private Integer shipType;//发货类型（0本地仓库发货；100京东云仓发货；200系统云仓发货；300供应商发货）
+    private Integer shipType;//发货类型（0本地仓库发货；200云仓发货；300供应商发货）
     private Long shipSupplier;
     private Integer refundStatus;
     private Integer orderStatus;

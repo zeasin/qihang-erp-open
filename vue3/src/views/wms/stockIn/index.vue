@@ -6,8 +6,7 @@
           <el-option v-for="item in warehouseList" :key="item.id" :label="item.warehouseName" :value="item.id">
             <span style="float:left">{{ item.warehouseName }}</span>
             <span style="float:right;color:#8492a6;font-size:13px" v-if="item.warehouseType==='LOCAL'">本地仓</span>
-            <span style="float:right;color:#8492a6;font-size:13px" v-else-if="item.warehouseType==='JDYC'">京东云仓</span>
-            <span style="float:right;color:#8492a6;font-size:13px" v-else-if="item.warehouseType==='CLOUD'">系统云仓</span>
+            <span style="float:right;color:#8492a6;font-size:13px" v-else-if="item.warehouseType==='CLOUD'">云仓</span>
             <span style="float:right;color:#8492a6;font-size:13px" v-else>其他</span>
           </el-option>
         </el-select>
@@ -53,8 +52,7 @@
       <el-table-column label="仓库类型" align="center" width="100">
         <template #default="scope">
           <el-tag v-if="scope.row.warehouseType==='LOCAL'" size="small">本地仓</el-tag>
-          <el-tag v-else-if="scope.row.warehouseType==='JDYC'" size="small" type="warning">京东云仓</el-tag>
-          <el-tag v-else-if="scope.row.warehouseType==='CLOUD'" size="small" type="warning">系统云仓</el-tag>
+          <el-tag v-else-if="scope.row.warehouseType==='CLOUD'" size="small" type="warning">云仓</el-tag>
           <el-tag v-else size="small" type="info">其他</el-tag>
         </template>
       </el-table-column>
@@ -90,7 +88,6 @@
         <template #default="scope">
           <el-button v-if="(scope.row.status===0||scope.row.status===1)&&scope.row.warehouseType==='LOCAL'" type="primary" plain size="small" @click="handleStockIn(scope.row)">入库</el-button>
           <el-button v-if="scope.row.status===2&&scope.row.warehouseType==='LOCAL'" type="text" size="small" @click="handleStockIn(scope.row)">入库详情</el-button>
-          <el-button v-if="scope.row.warehouseType==='JDYC'||scope.row.warehouseType==='JKYYC'" size="small" type="text" @click="handlePushJD(scope.row)">推送三方云仓</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -180,8 +177,6 @@ function submitItemForm(row:any){
     else ElMessage.error(res.msg||'入库失败')
   })
 }
-
-function handlePushJD(row:any){ElMessage.info('推送三方云仓功能')}
 
 onMounted(()=>{
   getUserProfile().then((res:any)=>{

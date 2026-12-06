@@ -17,7 +17,7 @@ public class ShipRecordQueryRequest {
     /** 每页条数 */
     private Integer pageSize = 10;
 
-    /** 发货人类型：0本地仓 300供应商 100京东云仓 110吉客云 200系统云仓 */
+    /** 发货人类型：0本地仓 300供应商 200云仓 */
     private Integer type;
     /** 发货人ID（本地仓=0,供应商ID,云仓ID） */
     private Long shipperId;

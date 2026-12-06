@@ -19,8 +19,6 @@ public interface ErpWarehouseService extends IService<ErpWarehouse> {
     PageResult<ErpWarehouse> queryPageList(WarehousePageQuery query );
 
     List<ErpWarehouse> getCloudWarehouseList(WarehouseCloudQuery query);
-    List<ErpWarehouse> getJdWarehouseList(ErpWarehouse bo);
-    List<ErpWarehouse> getJkyWarehouseList(ErpWarehouse bo);
     List<ErpWarehouse> getWarehouseList(ErpWarehouse bo);
     ResultVo<Long> saveErpCloudWarehouse(List<ErpWarehouse> list);
     /**

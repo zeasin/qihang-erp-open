@@ -62,7 +62,6 @@
           <el-tag v-else-if="scope.row.apiStatus==2">店铺接口</el-tag>
           <el-tag v-else-if="scope.row.apiStatus==0" type="info">关闭</el-tag>
           <el-tag v-else-if="scope.row.apiStatus==11">点三接口</el-tag>
-          <el-tag v-else-if="scope.row.apiStatus==21">吉客云接口</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="200">
@@ -100,7 +99,7 @@
         <el-form-item label="接口类型" prop="apiStatus">
           <el-select v-model="form.apiStatus" placeholder="状态">
             <el-option label="平台接口" value="1" /><el-option label="店铺接口" value="2" />
-            <el-option label="关闭" value="0" /><el-option label="点三接口" value="11" /><el-option label="吉客云接口" value="21" />
+            <el-option label="关闭" value="0" /><el-option label="点三接口" value="11" />
           </el-select>
         </el-form-item>
         <el-form-item v-if="form.apiStatus==2" label="appKey" prop="appKey">

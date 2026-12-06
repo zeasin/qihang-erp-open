@@ -104,11 +104,7 @@
               <el-option v-for="item in warehouseList" :key="item.id" :label="item.warehouseName" :value="item.id">
                 <span style="float: left">{{ item.warehouseName }}</span>
                 <span v-if="item.warehouseType=='LOCAL'" style="float: right; color: #8492a6; font-size: 13px">本地仓</span>
-                <span v-else-if="item.warehouseType=='JDYC' && item.jdlApiType==0" style="float: right; color: #8492a6; font-size: 13px">京东云仓-仓配一体</span>
-                <span v-else-if="item.warehouseType=='JDYC' && item.jdlApiType==1" style="float: right; color: #8492a6; font-size: 13px">京东云仓-ERP</span>
-                <span v-else-if="item.warehouseType=='JDYC'" style="float: right; color: #8492a6; font-size: 13px">京东云仓</span>
-                <span v-else-if="item.warehouseType=='JKYYC'" style="float: right; color: #8492a6; font-size: 13px">吉客云云仓</span>
-                <span v-else-if="item.warehouseType=='CLOUD'" style="float: right; color: #8492a6; font-size: 13px">系统云仓</span>
+                <span v-else-if="item.warehouseType=='CLOUD'" style="float: right; color: #8492a6; font-size: 13px">云仓</span>
                 <span v-else style="float: right; color: #8492a6; font-size: 13px">未知仓</span>
               </el-option>
             </el-select>

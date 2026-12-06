@@ -123,7 +123,7 @@ public class ORefundAfterSale implements Serializable {
      */
     private String sendWarehouseName;
     /**
-     * 发货类型（0本地仓库发货；100京东云仓发货；200系统云仓发货；300供应商发货）
+     * 发货类型（0本地仓库发货；200云仓发货；300供应商发货）
      */
     private Integer sendShipType;
 

@@ -2301,8 +2301,7 @@ public class ORefundServiceImpl extends ServiceImpl<ORefundMapper, ORefund>
         afterSale.setSendShipType(shipOrderItem.getShipType());
         afterSale.setSendWarehouseId(shipOrderItem.getShipperId());
         // 查询仓库信息
-        if(shipOrderItem.getShipType().intValue() == EnumShipType.JD_CLOUD_WAREHOUSE.getIndex()
-                || shipOrderItem.getShipType().intValue() == EnumShipType.CLOUD_WAREHOUSE.getIndex()
+        if(shipOrderItem.getShipType().intValue() == EnumShipType.CLOUD_WAREHOUSE.getIndex()
                 || shipOrderItem.getShipType().intValue() == EnumShipType.LOCAL.getIndex() ){
             log.info("===========仓库发货===分配给仓库处理=====");
             // 仓库发货

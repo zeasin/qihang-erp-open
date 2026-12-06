@@ -8,9 +8,7 @@ package cn.qihangerp.enums;
  * @date 2019-09-18 19:44
  */
 public enum EnumWarehouseType {
-    CLOUD("系统云仓", "CLOUD"),
-    JDYC("京东云仓", "JDYC"),
-    JKYYC("吉客云云仓", "JKYYC"),
+    CLOUD("云仓", "CLOUD"),
     SUPPLIER("供应商仓库", "SUPPLIER"),
     SHOP("门店虚拟仓", "SHOP"),
     LOCAL("本地仓", "LOCAL")

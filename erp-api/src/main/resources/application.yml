@@ -5,7 +5,7 @@ spring:
   application:
     name: erp-api
   profiles:
-    active: devd
+    active: dev
 
   data:
     # redis 配置

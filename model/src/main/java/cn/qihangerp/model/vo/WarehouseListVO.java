@@ -30,9 +30,9 @@ public class WarehouseListVO implements Serializable {
     @Schema(description = "类型（1本地仓2云仓）")
     private Integer type;
     /**
-     * 类型（LOCAL本地仓CLOUD系统云仓JDYC京东云仓Other其他）
+     * 类型（LOCAL本地仓CLOUD云仓SUPPLIER供应商仓库SHOP门店虚拟仓Other其他）
      */
-    @Schema(description = "仓库类型（LOCAL本地仓CLOUD系统云仓JDYC京东云仓）")
+    @Schema(description = "仓库类型（LOCAL本地仓CLOUD云仓SUPPLIER供应商仓库SHOP门店虚拟仓）")
     private String warehouseType;
     private String loginName;
 

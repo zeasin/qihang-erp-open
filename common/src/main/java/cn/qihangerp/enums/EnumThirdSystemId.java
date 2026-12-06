@@ -8,10 +8,8 @@ package cn.qihangerp.enums;
  * @date 2019-09-18 19:44
  */
 public enum EnumThirdSystemId {
-    JDYC("京东云仓", 300),
     FEISHU("飞书", 201),
     DIANSAN("点三", 400),
-    JACKYUN("吉客云", 500),
 
     internal("内部系统", 100)
     ;

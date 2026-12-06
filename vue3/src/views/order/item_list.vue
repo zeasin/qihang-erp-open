@@ -71,7 +71,6 @@
           <el-option label="未指定" value="0" />
           <el-option label="供应商发货" value="300" />
           <el-option label="云仓发货" value="200" />
-          <el-option label="京东云仓发货" value="100" />
         </el-select>
       </el-form-item>
     </el-form>
@@ -173,7 +172,6 @@
         <template #default="scope">
           <el-tag v-if="!scope.row.shipperType" type="info" style="margin-bottom: 4px;">未分配</el-tag>
           <el-tag v-else-if="scope.row.shipperType === 'SUPPLIER'" style="margin-bottom: 4px;">供应商发货</el-tag>
-          <el-tag v-else-if="scope.row.shipperType === 'JD_CLOUD_WAREHOUSE'" style="margin-bottom: 4px;">京东云仓发货</el-tag>
           <el-tag v-else-if="scope.row.shipperType === 'CLOUD_WAREHOUSE'" style="margin-bottom: 4px;">云仓发货</el-tag>
           <div>
             <el-tag v-if="scope.row.shipStatus === 0">待发货</el-tag>

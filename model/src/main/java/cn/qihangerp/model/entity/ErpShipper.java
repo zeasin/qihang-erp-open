@@ -27,7 +27,7 @@ public class ErpShipper implements Serializable {
     /** 发货仓名称（如「广州仓-张三」） */
     private String name;
 
-    /** 发货仓类型，对齐 EnumShipType：0本地仓 / 100京东云仓 / 110吉客云云仓 / 200系统云仓 / 300供应商 */
+    /** 发货仓类型，对齐 EnumShipType：0本地仓 / 200云仓 / 300供应商 */
     private Integer type;
 
     /** 真实主体ID：本地仓/云仓仓库ID、供应商ID（必选） */

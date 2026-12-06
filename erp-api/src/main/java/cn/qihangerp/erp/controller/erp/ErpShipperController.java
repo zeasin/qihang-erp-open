@@ -41,8 +41,6 @@ public class ErpShipperController extends BaseController {
 
     private boolean isSupportedType(Integer type) {
         return type != null && (type == EnumShipType.LOCAL.getIndex()
-                || type == EnumShipType.JD_CLOUD_WAREHOUSE.getIndex()
-                || type == EnumShipType.JKY_CLOUD_WAREHOUSE.getIndex()
                 || type == EnumShipType.CLOUD_WAREHOUSE.getIndex()
                 || type == EnumShipType.SUPPLIER.getIndex());
     }

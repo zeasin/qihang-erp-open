@@ -32,7 +32,7 @@ import java.io.Serializable;
       */
      private Long shipperId;
      private String shipperName;
-     private Integer shipperType;//类型10系统云仓
+     private Integer shipperType;//类型10云仓
      private Integer type;//类型0自有1商户共享
 
      /**

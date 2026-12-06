@@ -9,9 +9,7 @@ package cn.qihangerp.enums;
  */
 public enum EnumShipType {
     LOCAL("本地发货", 0),
-    JD_CLOUD_WAREHOUSE("京东云仓发货", 100),
-    JKY_CLOUD_WAREHOUSE("吉客云云仓发货", 110),
-    CLOUD_WAREHOUSE("系统云仓发货", 200),
+    CLOUD_WAREHOUSE("云仓发货", 200),
     SUPPLIER("供应商发货", 300),
     OTHER("其他", 999)
     ;

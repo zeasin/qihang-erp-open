@@ -131,7 +131,7 @@
         <el-table-column label="网点" prop="siteName" />
         <el-table-column label="发货人类型">
           <template #default="scope">
-            <el-tag v-if="scope.row.shipperType === 10">系统云仓</el-tag>
+            <el-tag v-if="scope.row.shipperType === 10">云仓</el-tag>
             <el-tag v-if="scope.row.shipperType === 30">供应商</el-tag>
           </template>
         </el-table-column>
@@ -140,7 +140,7 @@
       <el-form ref="form2Ref" :model="form2" :rules="rules2" label-width="120px">
         <el-form-item label="发货人类型" prop="shipperType">
           <el-select v-model="form2.shipperType" placeholder="请选择供应商" @change="shipperTypeChange">
-            <el-option label="系统云仓" value="10" />
+            <el-option label="云仓" value="10" />
             <el-option label="供应商" value="30" />
           </el-select>
         </el-form-item>

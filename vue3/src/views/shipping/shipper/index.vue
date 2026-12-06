@@ -120,9 +120,7 @@ defineOptions({ name: 'ErpShipper' })
 
 const TYPE_OPTIONS = [
   { value: 0, label: '本地仓' },
-  { value: 100, label: '京东云仓' },
-  { value: 110, label: '吉客云云仓' },
-  { value: 200, label: '系统云仓' },
+  { value: 200, label: '云仓' },
   { value: 300, label: '供应商' }
 ]
 
@@ -153,7 +151,7 @@ const rules = {
 }
 
 /** 发货仓类型 → 仓库类型 */
-const WAREHOUSE_TYPE_MAP: Record<number, string> = { 0: 'LOCAL', 100: 'JDYC', 110: 'JKYYC', 200: 'CLOUD' }
+const WAREHOUSE_TYPE_MAP: Record<number, string> = { 0: 'LOCAL', 200: 'CLOUD' }
 
 /** 发货主体候选：供应商类型取供应商，其余按仓库类型过滤 */
 const subjectOptions = computed(() => {

@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS `erp_shipper`  (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `merchant_id` bigint NOT NULL DEFAULT 0 COMMENT '商户隔离（0=总部）',
   `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发货仓名称',
-  `type` int NOT NULL COMMENT '发货仓类型（EnumShipType）：0本地仓 100京东云仓 110吉客云云仓 200系统云仓 300供应商',
+  `type` int NOT NULL COMMENT '发货仓类型（EnumShipType）：0本地仓 200云仓 300供应商',
   `subject_id` bigint NOT NULL DEFAULT 0 COMMENT '真实主体ID：本地仓/云仓仓库ID、供应商ID',
   `contact` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '联系人',
   `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '联系电话',

@@ -82,28 +82,6 @@ public class ErpWarehouseServiceImpl extends ServiceImpl<ErpWarehouseMapper, Erp
     }
 
     @Override
-    public List<ErpWarehouse> getJdWarehouseList(ErpWarehouse bo) {
-        List<ErpWarehouse> erpWarehouses = this.baseMapper.selectList(new LambdaQueryWrapper<ErpWarehouse>()
-                        .eq( bo.getMerchantId()!=null, ErpWarehouse::getMerchantId, bo.getMerchantId())
-                        .eq(bo.getId()!=null,ErpWarehouse::getId, bo.getId())
-                        .eq(ErpWarehouse::getType,2)
-                        .eq(ErpWarehouse::getWarehouseType, "JDYC")
-        );
-        return erpWarehouses;
-    }
-
-    @Override
-    public List<ErpWarehouse> getJkyWarehouseList(ErpWarehouse bo) {
-        List<ErpWarehouse> erpWarehouses = this.baseMapper.selectList(new LambdaQueryWrapper<ErpWarehouse>()
-                .eq( bo.getMerchantId()!=null, ErpWarehouse::getMerchantId, bo.getMerchantId())
-                .eq(bo.getId()!=null,ErpWarehouse::getId, bo.getId())
-                .eq(ErpWarehouse::getType,2)
-                .eq(ErpWarehouse::getWarehouseType, "JKYYC")
-        );
-        return erpWarehouses;
-    }
-
-    @Override
     public List<ErpWarehouse> getWarehouseList(ErpWarehouse bo) {
         List<ErpWarehouse> erpWarehouses = this.baseMapper.selectList(new LambdaQueryWrapper<ErpWarehouse>()
                 .eq(bo.getMerchantId()!=null, ErpWarehouse::getMerchantId, bo.getMerchantId())

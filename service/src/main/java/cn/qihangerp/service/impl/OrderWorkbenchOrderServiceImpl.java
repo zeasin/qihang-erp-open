@@ -221,9 +221,7 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
                         "SELECT 1 FROM o_order_item i WHERE i.order_id = o_order.id AND i.ship_type = {0}",
                         EnumShipType.SUPPLIER.getIndex());
                 case "cloud" -> wrapper.exists(true,
-                        "SELECT 1 FROM o_order_item i WHERE i.order_id = o_order.id AND i.ship_type IN ({0},{1},{2})",
-                        EnumShipType.JD_CLOUD_WAREHOUSE.getIndex(),
-                        EnumShipType.JKY_CLOUD_WAREHOUSE.getIndex(),
+                        "SELECT 1 FROM o_order_item i WHERE i.order_id = o_order.id AND i.ship_type = {0}",
                         EnumShipType.CLOUD_WAREHOUSE.getIndex());
                 default -> { }
             }
@@ -1056,8 +1054,6 @@ public class OrderWorkbenchOrderServiceImpl implements OrderWorkbenchOrderServic
 
     private boolean isSupportedShipperType(Integer shipperType) {
         return shipperType != null && (shipperType == EnumShipType.LOCAL.getIndex()
-                || shipperType == EnumShipType.JD_CLOUD_WAREHOUSE.getIndex()
-                || shipperType == EnumShipType.JKY_CLOUD_WAREHOUSE.getIndex()
                 || shipperType == EnumShipType.CLOUD_WAREHOUSE.getIndex()
                 || shipperType == EnumShipType.SUPPLIER.getIndex());
     }

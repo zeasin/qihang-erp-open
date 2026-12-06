@@ -12,9 +12,9 @@ import lombok.Data;
 public class WarehousePageQuery extends PageQuery {
 
     /**
-     * 类型（LOCAL本地仓CLOUD系统云仓JDYC京东云仓Other其他）
+     * 类型（LOCAL本地仓CLOUD云仓SUPPLIER供应商仓库SHOP门店虚拟仓Other其他）
      */
-    @Schema(description = "仓库类型（LOCAL本地仓CLOUD系统云仓JDYC京东云仓）", example = "LOCAL")
+    @Schema(description = "仓库类型（LOCAL本地仓CLOUD云仓SUPPLIER供应商仓库SHOP门店虚拟仓）", example = "LOCAL")
     private String warehouseType;
 
     /**

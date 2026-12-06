@@ -967,6 +967,9 @@ public class OOrderServiceImpl extends ServiceImpl<OOrderMapper, OOrder>
 
 //        if(StringUtils.isEmpty(bo.getWarehouseType())) return ResultVo.error("仓库类型不能为空");
         if (warehouse.getType() != 2) return ResultVo.error("只允许推送给云仓类型的仓库");
+        // 开源版仅支持云仓（京东云仓/吉客云属企业版能力）
+        if (!EnumWarehouseType.CLOUD.getType().equals(warehouse.getWarehouseType()))
+            return ResultVo.error("开源版仅支持云仓发货");
 
 
         OOrder erpOrder = orderMapper.selectById(bo.getOrderId());
@@ -991,83 +994,25 @@ public class OOrderServiceImpl extends ServiceImpl<OOrderMapper, OOrder>
 //        if (oOrderItems == null) return ResultVo.error("订单 item 数据错误，无法推送！");
 
 
-        // 判断是否推送过
-        List<OOrderStocking> oOrderStockings = new ArrayList<>();
-        if (warehouse.getWarehouseType().equals(EnumWarehouseType.JDYC.getType())) {
-            oOrderStockings = orderStockingMapper.selectList(new LambdaQueryWrapper<OOrderStocking>()
-                    .eq(OOrderStocking::getOOrderId, erpOrder.getId())
-                    .eq(StringUtils.hasText(bo.getShippingErpOrderCode()), OOrderStocking::getShippingErpOrderCode, bo.getShippingErpOrderCode())
-                    .eq(StringUtils.hasText(bo.getShippingOrderCode()), OOrderStocking::getShippingOrderCode, bo.getShippingOrderCode())
-                    .eq(OOrderStocking::getType, EnumShipType.JD_CLOUD_WAREHOUSE.getIndex())
-                    .eq(OOrderStocking::getShipperId, bo.getWarehouseId())
-            );
-        } else if (warehouse.getWarehouseType().equals(EnumWarehouseType.JKYYC.getType())) {
-            oOrderStockings = orderStockingMapper.selectList(new LambdaQueryWrapper<OOrderStocking>()
-                    .eq(OOrderStocking::getOOrderId, erpOrder.getId())
-                    .eq(StringUtils.hasText(bo.getShippingErpOrderCode()), OOrderStocking::getShippingErpOrderCode, bo.getShippingErpOrderCode())
-                    .eq(StringUtils.hasText(bo.getShippingOrderCode()), OOrderStocking::getShippingOrderCode, bo.getShippingOrderCode())
-                    .eq(OOrderStocking::getType, EnumShipType.JKY_CLOUD_WAREHOUSE.getIndex())
-                    .eq(OOrderStocking::getShipperId, bo.getWarehouseId())
-            );
-        } else if (warehouse.getWarehouseType().equals(EnumWarehouseType.CLOUD.getType())) {
-            oOrderStockings = orderStockingMapper.selectList(new LambdaQueryWrapper<OOrderStocking>()
-                    .eq(OOrderStocking::getOOrderId, erpOrder.getId())
-                    .eq(StringUtils.hasText(bo.getShippingErpOrderCode()), OOrderStocking::getShippingErpOrderCode, bo.getShippingErpOrderCode())
-                    .eq(StringUtils.hasText(bo.getShippingOrderCode()), OOrderStocking::getShippingOrderCode, bo.getShippingOrderCode())
-                    .eq(OOrderStocking::getType, EnumShipType.CLOUD_WAREHOUSE.getIndex())
-                    .eq(OOrderStocking::getShipperId, bo.getWarehouseId())
-            );
-        }
+        // 判断是否推送过（开源版仅云仓）
+        List<OOrderStocking> oOrderStockings = orderStockingMapper.selectList(new LambdaQueryWrapper<OOrderStocking>()
+                .eq(OOrderStocking::getOOrderId, erpOrder.getId())
+                .eq(StringUtils.hasText(bo.getShippingErpOrderCode()), OOrderStocking::getShippingErpOrderCode, bo.getShippingErpOrderCode())
+                .eq(StringUtils.hasText(bo.getShippingOrderCode()), OOrderStocking::getShippingOrderCode, bo.getShippingOrderCode())
+                .eq(OOrderStocking::getType, EnumShipType.CLOUD_WAREHOUSE.getIndex())
+                .eq(OOrderStocking::getShipperId, bo.getWarehouseId())
+        );
         if (!oOrderStockings.isEmpty()) return ResultVo.error("订单处理数据已存在！请在已推送中处理！");
         Long shipOrderId = 0L;
         // 添加到发货单
         OOrderStocking stocking = new OOrderStocking();
         stocking.setShopId(erpOrder.getShopId());
         stocking.setShopType(erpOrder.getShopType());
-        if (warehouse.getWarehouseType().equals(EnumWarehouseType.JDYC.getType())) {
-            stocking.setType(EnumShipType.JD_CLOUD_WAREHOUSE.getIndex());
-            stocking.setSendStatus(3);//发货状态1：待发货，2：已发货，3已推送
-            if (bo.getPushStatus() != null && bo.getPushStatus().intValue() == 1) {
-                stocking.setErpPushStatus(1);
-                stocking.setErpPushResult("推送成功");
-                if (StringUtils.hasText(bo.getShippingErpOrderCode())) {
-                    stocking.setShippingErpOrderCode(bo.getShippingErpOrderCode());
-                }
-                if (StringUtils.hasText(bo.getShippingOrderCode())) {
-                    stocking.setShippingOrderCode(bo.getShippingOrderCode());
-                }
-            } else {
-                stocking.setErpPushStatus(0);
-                stocking.setErpPushResult("等待接口推送");
-            }
-            stocking.setErpPushParam1(DateUtils.getCurrentDateTime());
-        } else if (warehouse.getWarehouseType().equals(EnumWarehouseType.JKYYC.getType())) {
-            stocking.setType(EnumShipType.JKY_CLOUD_WAREHOUSE.getIndex());
-            stocking.setSendStatus(3);//发货状态1：待发货，2：已发货，3已推送
-            if (bo.getPushStatus() != null && bo.getPushStatus().intValue() == 1) {
-                stocking.setErpPushStatus(1);
-                stocking.setErpPushResult("推送成功");
-                if (StringUtils.hasText(bo.getShippingErpOrderCode())) {
-                    stocking.setShippingErpOrderCode(bo.getShippingErpOrderCode());
-                }
-                if (StringUtils.hasText(bo.getShippingOrderCode())) {
-                    stocking.setShippingOrderCode(bo.getShippingOrderCode());
-                }
-            } else {
-                stocking.setErpPushStatus(0);
-                stocking.setErpPushResult("等待接口推送");
-            }
-            stocking.setErpPushParam1(DateUtils.getCurrentDateTime());
-        }
-        else if(warehouse.getWarehouseType().equals(EnumWarehouseType.CLOUD.getType())){
-            stocking.setType(EnumShipType.CLOUD_WAREHOUSE.getIndex());
-            stocking.setSendStatus(0);//发货状态1：待发货，2：已发货，3已推送
-            stocking.setErpPushStatus(1);
-            stocking.setErpPushResult("SUCCESS");
-            stocking.setErpPushParam1(DateUtils.getCurrentDateTime());
-        }else{
-            log.error("========云仓推送保存，不支持的云仓");
-        }
+        stocking.setType(EnumShipType.CLOUD_WAREHOUSE.getIndex());
+        stocking.setSendStatus(0);//发货状态1：待发货，2：已发货，3已推送
+        stocking.setErpPushStatus(1);
+        stocking.setErpPushResult("SUCCESS");
+        stocking.setErpPushParam1(DateUtils.getCurrentDateTime());
         stocking.setShipperId(bo.getWarehouseId());//0自己发货
         stocking.setShipMode(0);
         stocking.setOOrderId(Long.parseLong(erpOrder.getId()));

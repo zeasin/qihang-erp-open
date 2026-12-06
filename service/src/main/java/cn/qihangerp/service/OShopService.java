@@ -39,10 +39,4 @@ public interface OShopService extends IService<OShop> {
     void updateShopManage(Long shopId,Long userId,Long groupId);
 
     ResultVo<ApiAddShopRequest> apiAddShop(ApiAddShopRequest apiAddShopRequest);
-
-    /**
-     * 所有使用吉客云api的店铺
-     * @return
-     */
-    List<OShop> queryJkyApiShopList();
 }

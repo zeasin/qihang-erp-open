@@ -30,9 +30,7 @@
       <el-table-column label="仓库类型" align="center" prop="warehouseType" width="100">
         <template #default="scope">
           <el-tag v-if="scope.row.warehouseType==='LOCAL'" size="small">本地仓</el-tag>
-          <el-tag v-else-if="scope.row.warehouseType==='JDYC'" size="small" type="warning">京东云仓</el-tag>
-          <el-tag v-else-if="scope.row.warehouseType==='CLOUD'" size="small" type="warning">系统云仓</el-tag>
-          <el-tag v-else-if="scope.row.warehouseType==='JKYYC'" size="small">吉客云云仓</el-tag>
+          <el-tag v-else-if="scope.row.warehouseType==='CLOUD'" size="small" type="warning">云仓</el-tag>
           <el-tag v-else size="small" type="info">{{ scope.row.warehouseType }}</el-tag>
         </template>
       </el-table-column>
@@ -66,29 +64,15 @@
           <el-input v-model="form.warehouseName" placeholder="请输入仓库名" />
         </el-form-item>
         <el-form-item label="仓库类型" prop="warehouseType">
-          <el-select v-model="form.warehouseType" placeholder="请选择仓库类型" @change="warehouseTypeChange">
+          <el-select v-model="form.warehouseType" placeholder="请选择仓库类型">
             <el-option label="本地仓" value="LOCAL" />
-            <el-option label="系统云仓" value="CLOUD" />
-            <el-option label="京东云仓" value="JDYC" />
-            <el-option label="吉客云云仓" value="JKYYC" />
+            <el-option label="云仓" value="CLOUD" />
           </el-select>
         </el-form-item>
-        <el-form-item v-if="form.warehouseType==='JKYYC'" label="货主编码" prop="ownerNo">
-          <el-input v-model="form.ownerNo" placeholder="请输入货主编码" />
-        </el-form-item>
-        <el-form-item v-if="form.warehouseType==='JDYC'" label="AppKey" prop="appKey">
-          <el-input v-model="form.appKey" placeholder="请输入AppKey" />
-        </el-form-item>
-        <el-form-item v-if="form.warehouseType==='JDYC'" label="AppSecret" prop="appSecret">
-          <el-input v-model="form.appSecret" placeholder="请输入AppSecret" type="password" />
-        </el-form-item>
-        <el-form-item v-if="form.warehouseType==='JDYC'" label="Token/Pin" prop="accountToken">
-          <el-input v-model="form.accountToken" placeholder="请输入Token或Pin" />
-        </el-form-item>
-        <el-form-item v-if="form.warehouseType!=='JDYC'" label="省市区" prop="areaCode">
+        <el-form-item label="省市区" prop="areaCode">
           <el-cascader v-model="form.areaCode" :options="pcaTextArr" placeholder="请选择省市区" style="width:300px" clearable />
         </el-form-item>
-        <el-form-item v-if="form.warehouseType!=='JDYC'" label="详细地址" prop="address">
+        <el-form-item label="详细地址" prop="address">
           <el-input v-model="form.address" placeholder="请输入详细地址" />
         </el-form-item>
         <el-form-item label="联系人" prop="contacts">
@@ -132,14 +116,14 @@ const locationList=ref<any[]>([])
 const open=ref(false);const title=ref('')
 
 const queryParams=reactive({pageNum:1,pageSize:10,warehouseNo:null as string|null,warehouseName:null as string|null,status:null as string|null})
-const form=reactive<Record<string,any>>({warehouseNo:null,warehouseName:null,warehouseType:'LOCAL',contacts:null,phone:null,areaCode:[],address:null,remark:null,status:1,ownerNo:null,appKey:null,appSecret:null,accountToken:null})
+const form=reactive<Record<string,any>>({warehouseNo:null,warehouseName:null,warehouseType:'LOCAL',contacts:null,phone:null,areaCode:[],address:null,remark:null,status:1})
 const rules={warehouseNo:[{required:true,message:'不能为空'}],warehouseName:[{required:true,message:'不能为空'}],warehouseType:[{required:true,message:'请选择仓库类型'}]}
 
 function getList(){loading.value=true;listWarehouse(queryParams).then((res:any)=>{locationList.value=res.rows||[];total.value=res.total||0;loading.value=false}).catch(()=>{loading.value=false})}
 function handleQuery(){queryParams.pageNum=1;getList()}
 function resetQuery(){queryParams.warehouseNo=null;queryParams.warehouseName=null;queryParams.status=null;handleQuery()}
 function handleSelectionChange(selection:any[]){}
-function handleAdd(){title.value='新增仓库';Object.assign(form,{warehouseNo:null,warehouseName:null,warehouseType:'LOCAL',contacts:null,phone:null,areaCode:[],address:null,remark:null,status:1,ownerNo:null,appKey:null,appSecret:null,accountToken:null});open.value=true}
+function handleAdd(){title.value='新增仓库';Object.assign(form,{warehouseNo:null,warehouseName:null,warehouseType:'LOCAL',contacts:null,phone:null,areaCode:[],address:null,remark:null,status:1});open.value=true}
 function handleUpdate(row:any){
   getLocation(row.id).then((res:any)=>{
     Object.assign(form,res.data||{})
@@ -148,7 +132,6 @@ function handleUpdate(row:any){
 }
 function handlePosition(row:any){router.push({path:'/wms/position',query:{warehouseId:row.id}})}
 function handleDelete(row:any){ElMessageBox.confirm('确认删除？').then(()=>delLocation(row.id)).then(()=>{ElMessage.success('删除成功');getList()}).catch(()=>{})}
-function warehouseTypeChange(){}
 function submitForm(){
   const api=form.id?updateLocation:addLocation
   api({...form}).then(()=>{ElMessage.success('保存成功');open.value=false;getList()})
